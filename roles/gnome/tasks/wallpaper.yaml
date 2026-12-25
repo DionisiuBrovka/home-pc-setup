@@ -1,0 +1,22 @@
+---
+- name: Создаём каталог обоев пользователя
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/backgrounds"
+    state: directory
+
+- name: Копируем обои FOO
+  ansible.builtin.copy:
+    src: foo.png
+    dest: "{{ home_dir }}/.local/share/backgrounds/foo.png"
+    mode: '0644'
+
+- name: Устанавливаем обои FOO для светлой и тёмной тем GNOME
+  community.general.dconf:
+    key: "/org/gnome/desktop/background/{{ item.key }}"
+    value: "'{{ item.value }}'"
+  vars:
+    wallpaper_uri: "file://{{ home_dir | urlencode }}/.local/share/backgrounds/foo.png"
+  loop:
+    - {key: picture-uri, value: "{{ wallpaper_uri }}"}
+    - {key: picture-uri-dark, value: "{{ wallpaper_uri }}"}
+    - {key: picture-options, value: zoom}

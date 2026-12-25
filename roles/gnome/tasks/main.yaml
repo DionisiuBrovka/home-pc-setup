@@ -4,7 +4,7 @@
   ansible.builtin.dnf5:
     name: [dconf, python3-psutil, python3-gobject]
     state: present
-  tags: [keyboard]
+  tags: [keyboard, wallpaper]
 
 - ansible.builtin.import_tasks: keyboard.yaml
   tags: [keyboard]
@@ -18,3 +18,6 @@
     - {key: accent-color, value: "{{ gnome_accent }}"}
   when: home_dir == ansible_facts.env.HOME
   tags: [theme]
+
+- ansible.builtin.import_tasks: wallpaper.yaml
+  tags: [wallpaper]

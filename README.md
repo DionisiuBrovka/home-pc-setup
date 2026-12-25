@@ -29,11 +29,12 @@ ansible-galaxy collection install -r requirements.yaml
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
 | `apps` | Устанавливает графические приложения из Flathub | `apps` |
-| `gnome` | Настраивает оформление и раскладки | `gnome`, `theme`, `keyboard` |
+| `gnome` | Настраивает оформление, обои и раскладки | `gnome`, `theme`, `keyboard`, `wallpaper` |
 
 При первом запуске используйте полный сценарий, чтобы установить зависимости. Для повторного запуска можно выбрать роль или отдельные шаги. В `roles/system/tasks/packages/` у каждой программы есть файл с установкой и настройками. Имя файла без расширения служит тегом. Например, `--tags yazi` подключает COPR, устанавливает Yazi, создаёт конфиги и добавляет команду `y`.
 
 - `timezone` задаёт часовой пояс `system_timezone` (по умолчанию `Europe/Minsk`).
+- `wallpaper` устанавливает `roles/gnome/files/foo.png` как фон рабочего стола для обеих тем GNOME. Изображение заполняет экран с сохранением пропорций.
 - `keyboard` добавляет русскую раскладку GNOME, сохраняя текущие источники ввода. Если список пуст, задаёт US и RU. Переключение по умолчанию — Super + Пробел.
 - `codecs` подключает RPM Fusion Free и устанавливает дополнительные кодеки FFmpeg и GStreamer. В режиме `--check` проверяется только пакет ключей.
 - `update` обновляет RPM-пакеты Fedora.
