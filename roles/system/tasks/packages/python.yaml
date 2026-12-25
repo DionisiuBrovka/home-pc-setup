@@ -1,0 +1,12 @@
+---
+- name: Устанавливаем Python, pip и uv для виртуальных окружений
+  become: true
+  ansible.builtin.dnf5:
+    name: [python3, python3-pip, uv]
+    state: present
+
+- name: Настраиваем автодополнение uv
+  ansible.builtin.import_tasks: ../completion.yaml
+  vars:
+    program: uv
+    completion_command: uv generate-shell-completion bash

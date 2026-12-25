@@ -1,0 +1,19 @@
+---
+- name: Устанавливаем автодополнение Bash
+  become: true
+  ansible.builtin.dnf5:
+    name: bash-completion
+    state: present
+
+- name: Подключаем автодополнение и пользовательские команды в Bash
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.bashrc"
+    create: true
+    marker: "# {mark} BASH COMPLETION"
+    block: |
+      if [[ ":${PATH}:" != *":$HOME/.local/bin:"* ]]; then
+        export PATH="$HOME/.local/bin:$PATH"
+      fi
+      if [[ $- == *i* && -z ${BASH_COMPLETION_VERSINFO[0]:-} ]]; then
+        source /usr/share/bash-completion/bash_completion
+      fi

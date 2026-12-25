@@ -4,6 +4,10 @@
   ansible.builtin.dnf5:
     name: [dconf, python3-psutil, python3-gobject]
     state: present
+  tags: [keyboard]
+
+- ansible.builtin.import_tasks: keyboard.yaml
+  tags: [keyboard]
 
 - name: Включаем тёмное оформление и зелёный акцент GNOME
   community.general.dconf:

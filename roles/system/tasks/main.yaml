@@ -8,6 +8,12 @@
 - ansible.builtin.import_tasks: nvidia.yaml
   tags: [drivers, nvidia]
 
+- name: Устанавливаем часовой пояс
+  become: true
+  community.general.timezone:
+    name: "{{ system_timezone }}"
+  tags: [timezone]
+
 - name: Устанавливаем имя компьютера
   ansible.builtin.hostname:
     name: "{{ computer_name }}"
@@ -34,6 +40,9 @@
   tags: [ssh, sshd]
   when: laptop_access is defined and laptop_access is not skipped and not ansible_check_mode
 
+- ansible.builtin.import_tasks: packages/codecs.yaml
+  tags: [packages, codecs]
+
 - ansible.builtin.import_tasks: packages/utilities.yaml
   tags: [packages, utilities]
 
@@ -42,6 +51,15 @@
 
 - ansible.builtin.import_tasks: packages/helix.yaml
   tags: [packages, helix]
+
+- ansible.builtin.import_tasks: packages/bash.yaml
+  tags: [packages, bash, python, node, git]
+
+- ansible.builtin.import_tasks: packages/python.yaml
+  tags: [packages, python]
+
+- ansible.builtin.import_tasks: packages/node.yaml
+  tags: [packages, node]
 
 - ansible.builtin.import_tasks: packages/git.yaml
   tags: [packages, git]

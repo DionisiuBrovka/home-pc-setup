@@ -20,4 +20,12 @@
     - {key: init.defaultBranch, value: main}
     - {key: alias.lg, value: "log --oneline --graph --decorate --all"}
     - {key: alias.last, value: "log -1 --stat"}
+    - {key: alias.st, value: "status --short --branch"}
+    - {key: alias.br, value: "branch"}
+    - {key: alias.sw, value: "switch"}
+    - {key: alias.new, value: "switch -c"}
+    - {key: alias.cm, value: "commit -m"}
+    - {key: alias.df, value: "diff"}
+    - {key: alias.ds, value: "diff --staged"}
+    - {key: alias.unstage, value: "restore --staged --"}
   when: item.value | length > 0

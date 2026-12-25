@@ -1,0 +1,22 @@
+---
+- name: Добавляем русскую раскладку к существующим источникам ввода GNOME
+  ansible.builtin.command:
+    argv:
+      - /usr/bin/python3
+      - -c
+      - |
+        from gi.repository import Gio, GLib
+
+        settings = Gio.Settings.new('org.gnome.desktop.input-sources')
+        sources = settings.get_value('sources').unpack() or [('xkb', 'us')]
+        if ('xkb', 'ru') not in sources:
+            sources.append(('xkb', 'ru'))
+        print(GLib.Variant('a(ss)', sources).print_(False))
+  register: keyboard_sources
+  changed_when: false
+  check_mode: false
+
+- name: Сохраняем раскладки пользователя GNOME
+  community.general.dconf:
+    key: /org/gnome/desktop/input-sources/sources
+    value: "{{ keyboard_sources.stdout }}"

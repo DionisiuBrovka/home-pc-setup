@@ -1,0 +1,38 @@
+---
+- name: Устанавливаем мультимедийные кодеки
+  become: true
+  vars:
+    fedora_version: "{{ ansible_facts.distribution_major_version }}"
+  block:
+    - name: Устанавливаем набор ключей репозиториев из Fedora
+      ansible.builtin.dnf5:
+        name: distribution-gpg-keys
+        state: present
+
+    - name: Импортируем ключ RPM Fusion Free для текущей Fedora
+      ansible.builtin.rpm_key:
+        key: "/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-free-fedora-{{ fedora_version }}"
+      when: not ansible_check_mode
+
+    - name: Проверяем наличие пакета репозитория RPM Fusion Free
+      ansible.builtin.command: rpm -q rpmfusion-free-release
+      register: rpmfusion_free
+      changed_when: false
+      failed_when: rpmfusion_free.rc not in [0, 1]
+      check_mode: false
+
+    - name: Подключаем RPM Fusion Free
+      ansible.builtin.dnf5:
+        name: "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ fedora_version }}.noarch.rpm"
+        state: present
+      when: not ansible_check_mode and rpmfusion_free.rc == 1
+
+    - name: Устанавливаем дополнительные декодеры FFmpeg и плагины GStreamer
+      ansible.builtin.dnf5:
+        name:
+          - libavcodec-freeworld
+          - gstreamer1-plugin-libav
+          - gstreamer1-plugins-bad-freeworld
+          - gstreamer1-plugins-ugly
+        state: present
+      when: not ansible_check_mode
