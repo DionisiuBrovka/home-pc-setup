@@ -1,0 +1,14 @@
+---
+- name: Устанавливаем eza
+  become: true
+  ansible.builtin.dnf5:
+    name: eza
+    state: present
+
+- name: Настраиваем команды Bash и цвета eza
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.bashrc"
+    create: true
+    marker: "# {mark} EZA CONFIG"
+    block: "{{ lookup('ansible.builtin.template', 'bash.j2') }}"
+  tags: [theme]

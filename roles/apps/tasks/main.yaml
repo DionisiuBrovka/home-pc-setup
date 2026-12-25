@@ -1,0 +1,9 @@
+---
+- name: Устанавливаем графические приложения из Flathub
+  become: true
+  community.general.flatpak:
+    name: "{{ flatpak_apps }}"
+    remote: flathub
+    method: system
+    state: present
+  when: flatpak_apps | length > 0

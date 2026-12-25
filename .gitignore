@@ -1,4 +1,3 @@
-
-# Нахер все логи 
-logs
+/logs/
 *.log
+/local.yaml

@@ -1,0 +1,28 @@
+---
+- name: Устанавливаем kitty
+  become: true
+  ansible.builtin.dnf5:
+    name: kitty
+    state: present
+
+- name: Создаём каталог настроек kitty
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/kitty"
+    state: directory
+  tags: [theme]
+
+- name: Настраиваем kitty/foo.conf
+  ansible.builtin.template:
+    src: kitty/foo.conf.j2
+    dest: "{{ home_dir }}/.config/kitty/foo.conf"
+    backup: true
+    mode: '0644'
+  tags: [theme]
+
+- name: Подключаем тему Kitty
+  ansible.builtin.lineinfile:
+    path: "{{ home_dir }}/.config/kitty/kitty.conf"
+    line: include foo.conf
+    create: true
+    backup: true
+  tags: [theme]

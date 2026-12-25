@@ -1,0 +1,32 @@
+---
+- ansible.builtin.import_tasks: secrets.yaml
+
+- name: Разрешаем вход по ключу home-laptop
+  tags: [authorized_keys, sshd]
+  vars:
+    keys_path: "{{ vault_root }}/ssh_keys/authorized_keys/home-pc/authorized_keys"
+  block:
+    - name: Проверяем наличие файла authorized_keys на флешке
+      ansible.builtin.stat:
+        path: "{{ keys_path }}"
+        get_checksum: false
+      register: keys_file
+
+    - name: Читаем список на целевом ПК
+      ansible.builtin.slurp:
+        src: "{{ keys_path }}"
+      register: incoming_keys
+      when:
+        - keys_file.stat.isreg | default(false)
+        - keys_file.stat.size > 0
+
+    - name: Оставляем в authorized_keys только ключи из списка на флешке
+      ansible.posix.authorized_key:
+        user: "{{ ansible_facts.user_id }}"
+        path: "{{ home_dir }}/.ssh/authorized_keys"
+        key: "{{ incoming_keys.content | default('') | b64decode | trim }}"
+        state: present
+        manage_dir: false
+        exclusive: true
+      when: incoming_keys.content | default('') | b64decode | trim | length > 0
+      register: laptop_access

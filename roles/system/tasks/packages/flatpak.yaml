@@ -1,0 +1,15 @@
+---
+- name: Устанавливаем Flatpak
+  become: true
+  ansible.builtin.dnf5:
+    name: flatpak
+    state: present
+
+- name: Подключаем системный Flathub
+  become: true
+  when: not ansible_check_mode
+  community.general.flatpak_remote:
+    name: flathub
+    flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+    method: system
+    state: present

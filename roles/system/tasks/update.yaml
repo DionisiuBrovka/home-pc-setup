@@ -1,0 +1,7 @@
+---
+- name: Обновляем установленные RPM-пакеты, включая ядро
+  become: true
+  ansible.builtin.dnf5:
+    name: '*'
+    state: latest
+    update_cache: true

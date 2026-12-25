@@ -1,0 +1,7 @@
+---
+- name: Устанавливаем вспомогательные утилиты
+  become: true
+  ansible.builtin.dnf5:
+    name: "{{ system_packages }}"
+    state: present
+  when: system_packages | length > 0

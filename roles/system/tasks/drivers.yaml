@@ -1,0 +1,21 @@
+---
+- name: Устанавливаем прошивки для Linux и графические драйверы Mesa
+  become: true
+  ansible.builtin.dnf5:
+    name: [linux-firmware, mesa-dri-drivers, mesa-vulkan-drivers, mokutil]
+    state: present
+
+- name: Определяем новейшее установленное ядро Fedora
+  ansible.builtin.shell: |
+    set -o pipefail
+    rpm -q kernel-core --qf '%{VERSION}-%{RELEASE}.%{ARCH}\n' | sort -V | tail -n 1
+  args:
+    executable: /bin/bash
+  register: target_kernel
+  changed_when: false
+  check_mode: false
+
+- name: Сообщаем об обновлении ядра
+  ansible.builtin.debug:
+    msg: "Сейчас работает {{ ansible_facts.kernel }}. Для перехода на {{ target_kernel.stdout }} перезагрузите компьютер после настройки."
+  when: ansible_facts.kernel != target_kernel.stdout

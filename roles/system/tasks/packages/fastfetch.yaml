@@ -1,0 +1,20 @@
+---
+- name: Устанавливаем fastfetch
+  become: true
+  ansible.builtin.dnf5:
+    name: fastfetch
+    state: present
+
+- name: Создаём каталог настроек fastfetch
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/fastfetch"
+    state: directory
+  tags: [theme]
+
+- name: Настраиваем fastfetch/config.jsonc
+  ansible.builtin.template:
+    src: fastfetch/config.jsonc.j2
+    dest: "{{ home_dir }}/.config/fastfetch/config.jsonc"
+    backup: true
+    mode: '0644'
+  tags: [theme]

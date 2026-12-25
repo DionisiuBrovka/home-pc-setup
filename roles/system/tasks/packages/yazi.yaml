@@ -1,0 +1,49 @@
+---
+# Используем встроенную команду DNF5 без зависимости от старого python3-dnf.
+- name: Устанавливаем расширение DNF5 для COPR
+  become: true
+  ansible.builtin.dnf5:
+    name: dnf5-plugins
+    state: present
+
+- name: Подключаем COPR для Yazi
+  become: true
+  ansible.builtin.command: dnf5 -y copr enable lihaohong/yazi
+  args:
+    creates: /etc/yum.repos.d/_copr:copr.fedorainfracloud.org:lihaohong:yazi.repo
+
+- name: Устанавливаем yazi
+  become: true
+  ansible.builtin.dnf5:
+    name: yazi
+    state: present
+  when: not ansible_check_mode
+
+- name: Создаём каталог настроек yazi
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/yazi"
+    state: directory
+  tags: [theme]
+
+- name: Настраиваем yazi/yazi.toml
+  ansible.builtin.template:
+    src: yazi/yazi.toml.j2
+    dest: "{{ home_dir }}/.config/yazi/yazi.toml"
+    backup: true
+    mode: '0644'
+  tags: [theme]
+
+- name: Настраиваем yazi/theme.toml
+  ansible.builtin.template:
+    src: yazi/theme.toml.j2
+    dest: "{{ home_dir }}/.config/yazi/theme.toml"
+    backup: true
+    mode: '0644'
+  tags: [theme]
+
+- name: Добавляем команду y для запуска Yazi
+  ansible.builtin.lineinfile:
+    path: "{{ home_dir }}/.bashrc"
+    line: "alias y='yazi'"
+    create: true
+  tags: [theme]

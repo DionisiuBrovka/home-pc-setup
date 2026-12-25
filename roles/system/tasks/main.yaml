@@ -1,0 +1,71 @@
+---
+- ansible.builtin.import_tasks: update.yaml
+  tags: [drivers, update]
+
+- ansible.builtin.import_tasks: drivers.yaml
+  tags: [drivers, nvidia]
+
+- ansible.builtin.import_tasks: nvidia.yaml
+  tags: [drivers, nvidia]
+
+- name: Устанавливаем имя компьютера
+  ansible.builtin.hostname:
+    name: "{{ computer_name }}"
+  become: true
+  tags: [hostname]
+
+- ansible.builtin.import_tasks: folders.yaml
+  tags: [folders]
+
+- name: Создаём приватный каталог SSH
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.ssh"
+    state: directory
+    mode: '0700'
+  tags: [ssh, secrets, network, authorized_keys, sshd]
+
+- ansible.builtin.import_tasks: ssh_keys.yaml
+  tags: [secrets, ssh]
+
+- ansible.builtin.import_tasks: network.yaml
+  tags: [network, ssh]
+
+- ansible.builtin.import_tasks: packages/sshd.yaml
+  tags: [ssh, sshd]
+  when: laptop_access is defined and laptop_access is not skipped and not ansible_check_mode
+
+- ansible.builtin.import_tasks: packages/utilities.yaml
+  tags: [packages, utilities]
+
+- ansible.builtin.import_tasks: packages/fonts.yaml
+  tags: [packages, fonts]
+
+- ansible.builtin.import_tasks: packages/helix.yaml
+  tags: [packages, helix]
+
+- ansible.builtin.import_tasks: packages/git.yaml
+  tags: [packages, git]
+
+- ansible.builtin.import_tasks: packages/gh.yaml
+  tags: [packages, gh]
+
+- ansible.builtin.import_tasks: packages/eza.yaml
+  tags: [packages, eza]
+
+- ansible.builtin.import_tasks: packages/fastfetch.yaml
+  tags: [packages, fastfetch]
+
+- ansible.builtin.import_tasks: packages/kitty.yaml
+  tags: [packages, kitty]
+
+- ansible.builtin.import_tasks: packages/yazi.yaml
+  tags: [packages, yazi]
+
+- ansible.builtin.import_tasks: packages/flatpak.yaml
+  tags: [packages, flatpak]
+
+- ansible.builtin.import_tasks: packages/codex.yaml
+  tags: [packages, codex, ai]
+
+- ansible.builtin.import_tasks: packages/opencode.yaml
+  tags: [packages, opencode, ai]

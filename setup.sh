@@ -12,5 +12,6 @@ case "${1:-}" in
 esac
 shift
 
+./scripts/install-ansible.sh
 mkdir -p logs
 exec ansible-playbook -i "$inventory" main.yaml "$@"

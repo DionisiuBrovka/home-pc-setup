@@ -1,0 +1,16 @@
+---
+- name: Устанавливаем зависимости настроек GNOME
+  become: true
+  ansible.builtin.dnf5:
+    name: [dconf, python3-psutil, python3-gobject]
+    state: present
+
+- name: Включаем тёмное оформление и зелёный акцент GNOME
+  community.general.dconf:
+    key: "/org/gnome/desktop/interface/{{ item.key }}"
+    value: "'{{ item.value }}'"
+  loop:
+    - {key: color-scheme, value: prefer-dark}
+    - {key: accent-color, value: "{{ gnome_accent }}"}
+  when: home_dir == ansible_facts.env.HOME
+  tags: [theme]

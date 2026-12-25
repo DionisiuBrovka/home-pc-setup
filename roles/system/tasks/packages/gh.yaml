@@ -1,0 +1,6 @@
+---
+- name: Устанавливаем GitHub CLI
+  become: true
+  ansible.builtin.dnf5:
+    name: gh
+    state: present

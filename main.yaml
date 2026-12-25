@@ -1,12 +1,12 @@
 ---
-- name: Подготовка домашнего рабочего пк
+- name: Подготовка домашнего рабочего ПК
   hosts: home_pc
-  tasks:
-    - name: Пингуем пк
+  pre_tasks:
+    - name: Проверяем подключение
       ansible.builtin.ping:
       tags: [always, ping]
 
-    - name: Проверяем пользователя
+    - name: Проверяем систему и пользователя
       ansible.builtin.assert:
         that:
           - ansible_facts.distribution == "Fedora"
@@ -14,5 +14,10 @@
         fail_msg: Запустите настройку от обычного пользователя Fedora.
       tags: [always]
 
-    - ansible.builtin.import_tasks: tasks/drivers.yaml
-      tags: [drivers]
+  roles:
+    - role: system
+      tags: [system]
+    - role: apps
+      tags: [apps]
+    - role: gnome
+      tags: [gnome]

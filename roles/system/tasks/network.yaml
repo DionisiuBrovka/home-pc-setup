@@ -1,0 +1,10 @@
+---
+- name: Добавляем имена домашних устройств перед общими правилами SSH
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.ssh/config"
+    create: true
+    mode: '0600'
+    insertbefore: BOF
+    marker: "# {mark} home-pc"
+    block: "{{ lookup('ansible.builtin.template', 'ssh.j2') }}"
+  when: ssh_hosts | length > 0
