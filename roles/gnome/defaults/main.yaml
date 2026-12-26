@@ -1,0 +1,5 @@
+---
+gnome_wallpaper: foo.png
+gnome_wallpaper_dir: "{{ home_dir }}/.local/share/backgrounds"
+wallpaper_uri: "file://{{ gnome_wallpaper_dir | urlencode }}/{{ gnome_wallpaper | urlencode }}"
+blur_my_shell_uuid: blur-my-shell@aunetx

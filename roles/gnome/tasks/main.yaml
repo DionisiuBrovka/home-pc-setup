@@ -4,20 +4,21 @@
   ansible.builtin.dnf5:
     name: [dconf, python3-psutil, python3-gobject]
     state: present
-  tags: [keyboard, wallpaper]
+  tags: [keyboard, wallpaper, extensions, blur-my-shell]
 
-- ansible.builtin.import_tasks: keyboard.yaml
+- name: Раскладки клавиатуры
+  ansible.builtin.import_tasks: keyboard.yaml
   tags: [keyboard]
 
-- name: Включаем тёмное оформление и зелёный акцент GNOME
-  community.general.dconf:
-    key: "/org/gnome/desktop/interface/{{ item.key }}"
-    value: "'{{ item.value }}'"
-  loop:
-    - {key: color-scheme, value: prefer-dark}
-    - {key: accent-color, value: "{{ gnome_accent }}"}
+- name: Оформление
+  ansible.builtin.import_tasks: theme.yaml
   when: home_dir == ansible_facts.env.HOME
   tags: [theme]
 
-- ansible.builtin.import_tasks: wallpaper.yaml
+- name: Обои
+  ansible.builtin.import_tasks: wallpaper.yaml
   tags: [wallpaper]
+
+- name: Расширения
+  ansible.builtin.import_tasks: extensions.yaml
+  tags: [extensions, blur-my-shell]
