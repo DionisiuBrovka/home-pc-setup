@@ -7,12 +7,14 @@
     keys_path: "{{ vault_root }}/ssh_keys/authorized_keys/home-pc/authorized_keys"
   block:
     - name: Проверяем наличие файла authorized_keys на флешке
+      delegate_to: localhost
       ansible.builtin.stat:
         path: "{{ keys_path }}"
         get_checksum: false
       register: keys_file
 
-    - name: Читаем список на целевом ПК
+    - name: Читаем список на машине запуска Ansible
+      delegate_to: localhost
       ansible.builtin.slurp:
         src: "{{ keys_path }}"
       register: incoming_keys
