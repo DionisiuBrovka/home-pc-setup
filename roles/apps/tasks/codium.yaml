@@ -1,0 +1,17 @@
+---
+- name: Подключаем RPM-репозиторий VSCodium
+  become: true
+  ansible.builtin.yum_repository:
+    name: gitlab.com_paulcarroty_vscodium_repo
+    description: VSCodium
+    baseurl: https://paulcarroty.gitlab.io/vscodium-deb-rpm-repo/rpms/
+    enabled: true
+    gpgcheck: true
+    repo_gpgcheck: true
+    gpgkey: https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg
+
+- name: Устанавливаем VSCodium из RPM-репозитория
+  become: true
+  ansible.builtin.dnf5:
+    name: codium
+    state: present

@@ -7,3 +7,6 @@
     method: system
     state: present
   when: flatpak_apps | length > 0
+
+- ansible.builtin.import_tasks: codium.yaml
+  tags: [codium]

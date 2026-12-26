@@ -4,11 +4,25 @@
   ansible.builtin.dnf5:
     name: helix
     state: present
-
+    
 - name: Создаём каталог настроек helix
   ansible.builtin.file:
     path: "{{ home_dir }}/.config/helix/themes"
     state: directory
+  tags: [theme]
+
+- name: Создаём каталог темы helix
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.config/helix/themes"
+    state: directory
+  tags: [theme]
+
+- name: Настраиваем helix/config.toml
+  ansible.builtin.template:
+    src: helix/config.toml.j2
+    dest: "{{ home_dir }}/.config/helix/config.toml"
+    backup: true
+    mode: '0644'
   tags: [theme]
 
 - name: Настраиваем helix/themes/foo.toml
@@ -17,14 +31,4 @@
     dest: "{{ home_dir }}/.config/helix/themes/foo.toml"
     backup: true
     mode: '0644'
-  tags: [theme]
-
-- name: Выбираем тему Helix до первой секции TOML
-  ansible.builtin.lineinfile:
-    path: "{{ home_dir }}/.config/helix/config.toml"
-    regexp: '^theme\s*='
-    line: 'theme = "foo"'
-    insertbefore: BOF
-    create: true
-    backup: true
   tags: [theme]
