@@ -1,15 +1,24 @@
 ---
-# Запускаем официальные установщики от текущего пользователя.
-- name: Устанавливаем opencode и проверяем запуск
+- name: Устанавливаем OpenCode CLI для текущего пользователя
   ansible.builtin.shell: |
     set -e
-    if ! command -v opencode >/dev/null; then
-      script=$(curl -fsSL "https://opencode.ai/v2/install")
-      bash -c "$script"
-      echo installed
-    fi
-    opencode --version
-  environment:
-    PATH: "{{ home_dir }}/.local/bin:{{ home_dir }}/.opencode/bin:{{ ansible_facts.env.PATH }}"
-  register: cli
-  changed_when: "'installed' in cli.stdout_lines"
+    script=$(curl -fsSL "https://opencode.ai/v2/install")
+    bash -c "$script"
+  args:
+    creates: "{{ home_dir }}/.opencode/bin/opencode"
+
+- name: Создаём каталог пользовательских команд
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/bin"
+    state: directory
+
+- name: Делаем OpenCode доступным в PATH
+  ansible.builtin.file:
+    src: "{{ home_dir }}/.opencode/bin/opencode"
+    dest: "{{ home_dir }}/.local/bin/opencode"
+    state: link
+  when: not ansible_check_mode
+
+- name: Проверяем запуск OpenCode по имени команды
+  ansible.builtin.command: bash -lc 'opencode --version'
+  changed_when: false

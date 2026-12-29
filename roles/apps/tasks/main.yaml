@@ -10,3 +10,6 @@
 
 - ansible.builtin.import_tasks: codium.yaml
   tags: [codium]
+
+- ansible.builtin.import_tasks: syncthing.yaml
+  tags: [syncthing]

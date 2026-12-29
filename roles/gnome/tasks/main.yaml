@@ -4,7 +4,7 @@
   ansible.builtin.dnf5:
     name: [dconf, python3-psutil, python3-gobject]
     state: present
-  tags: [keyboard, wallpaper, extensions, blur-my-shell]
+  tags: [keyboard, wallpaper, extensions, blur-my-shell, dash-to-dock]
 
 - name: Раскладки клавиатуры
   ansible.builtin.import_tasks: keyboard.yaml
@@ -19,6 +19,37 @@
   ansible.builtin.import_tasks: wallpaper.yaml
   tags: [wallpaper]
 
-- name: Расширения
+- name: Blur my Shell
   ansible.builtin.import_tasks: extensions.yaml
+  vars:
+    extension_name: Blur my Shell
+    extension_slug: blur-my-shell
+    extension_uuid: "{{ blur_my_shell_uuid }}"
   tags: [extensions, blur-my-shell]
+
+- name: Dash to Dock
+  ansible.builtin.import_tasks: extensions.yaml
+  vars:
+    extension_name: Dash to Dock
+    extension_slug: dash-to-dock
+    extension_uuid: "{{ dash_to_dock_uuid }}"
+  tags: [extensions, dash-to-dock]
+
+- name: Настройки Blur my Shell
+  ansible.builtin.import_tasks: extension_settings.yaml
+  tags: [extensions, blur-my-shell]
+
+- name: Определяем версию GNOME Shell для Rounded Window Corners Reborn
+  ansible.builtin.command: gnome-shell --version
+  register: gnome_shell_version
+  changed_when: false
+  check_mode: false
+  tags: [extensions, rounded-window-corners]
+
+- name: Rounded Window Corners Reborn
+  ansible.builtin.import_tasks: rounded_window_corners.yaml
+  when: "' 51.' in gnome_shell_version.stdout"
+  vars:
+    extension_name: Rounded Window Corners Reborn
+    extension_uuid: rounded-window-corners@fxgn
+  tags: [extensions, rounded-window-corners]

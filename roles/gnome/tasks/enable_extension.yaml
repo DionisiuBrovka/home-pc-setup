@@ -1,0 +1,29 @@
+# После установки RPM команда gnome-extensions может не видеть расширение до нового входа.
+- name: Читаем список отключённых расширений
+  ansible.builtin.command: gsettings get org.gnome.shell disabled-extensions
+  register: disabled
+  changed_when: false
+  check_mode: false
+
+- name: Убираем {{ extension_name }} из отключённых расширений
+  community.general.dconf:
+    key: /org/gnome/shell/disabled-extensions
+    value: "{{ remaining | to_json if remaining else '@as []' }}"
+  vars:
+    inactive: "{{ disabled.stdout | replace('@as ', '') | from_yaml }}"
+    remaining: "{{ inactive | reject('equalto', extension_uuid) | list }}"
+  when: extension_uuid in inactive
+
+- name: Читаем список включённых расширений
+  ansible.builtin.command: gsettings get org.gnome.shell enabled-extensions
+  register: enabled
+  changed_when: false
+  check_mode: false
+
+- name: Включаем {{ extension_name }}
+  community.general.dconf:
+    key: /org/gnome/shell/enabled-extensions
+    value: "{{ (current + [extension_uuid]) | to_json }}"
+  vars:
+    current: "{{ enabled.stdout | replace('@as ', '') | from_yaml }}"
+  when: extension_uuid not in current

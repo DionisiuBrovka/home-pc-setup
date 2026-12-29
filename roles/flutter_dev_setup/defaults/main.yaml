@@ -1,0 +1,15 @@
+---
+flutter_version: stable
+flutter_accept_android_licenses: false
+flutter_cache: "{{ home_dir }}/SDK/flutter"
+flutter_android: "{{ home_dir }}/SDK/android"
+flutter_java: "{{ home_dir }}/SDK/jdk-21"
+flutter_fvm: "{{ home_dir }}/Tools/fvm"
+flutter_environment:
+  FVM_CACHE_PATH: "{{ flutter_cache }}"
+  ANDROID_HOME: "{{ flutter_android }}"
+  ANDROID_SDK_ROOT: "{{ flutter_android }}"
+  JAVA_HOME: "{{ flutter_java }}"
+  CHROME_EXECUTABLE: /usr/bin/chromium-browser
+  PATH: "{{ flutter_bin_path }}:{{ ansible_facts.env.PATH }}"
+flutter_bin_path: "{{ flutter_fvm }}:{{ flutter_cache }}/default/bin:{{ flutter_java }}/bin:{{ flutter_android }}/cmdline-tools/latest/bin:{{ flutter_android }}/platform-tools:{{ flutter_android }}/emulator:{{ home_dir }}/.pub-cache/bin"

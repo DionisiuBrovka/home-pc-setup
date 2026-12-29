@@ -1,0 +1,23 @@
+---
+- name: Проверяем наличие инструмента
+  ansible.builtin.stat:
+    path: "{{ item.creates }}"
+  register: flutter_binary
+
+- name: Устанавливаем отсутствующий инструмент
+  when: not flutter_binary.stat.exists
+  block:
+    - name: Загружаем архив с проверкой SHA-256
+      ansible.builtin.get_url:
+        url: "{{ item.url }}"
+        dest: "{{ home_dir }}/.cache/flutter-setup/{{ item.url | basename }}"
+        checksum: "sha256:{{ item.sha256 }}"
+        timeout: 120
+      register: flutter_archive
+
+    - name: Распаковываем архив
+      ansible.builtin.unarchive:
+        src: "{{ flutter_archive.dest }}"
+        remote_src: true
+        dest: "{{ item.dest }}"
+        extra_opts: "{{ item.options | default([]) }}"

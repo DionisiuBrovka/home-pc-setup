@@ -1,0 +1,22 @@
+---
+- name: Создаём каталог настроек пользователя
+  ansible.builtin.file:
+    path: "{{ ansible_facts.env.HOME }}/.config"
+    state: directory
+
+- name: Копируем настройки расширений GNOME
+  ansible.builtin.copy:
+    src: extensions.ini
+    dest: "{{ ansible_facts.env.HOME }}/.config/extensions.ini"
+    mode: '0644'
+
+- name: Применяем настройки из extensions.ini
+  ansible.builtin.shell: |
+    set -e
+    path=/org/gnome/shell/extensions/
+    before=$(dconf dump "$path")
+    dconf load "$path" < "$HOME/.config/extensions.ini"
+    after=$(dconf dump "$path")
+    if [ "$before" != "$after" ]; then echo changed; fi
+  register: extensions_import
+  changed_when: extensions_import.stdout == 'changed'

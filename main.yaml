@@ -21,3 +21,5 @@
       tags: [apps]
     - role: gnome
       tags: [gnome]
+    - role: flutter_dev_setup
+      tags: [flutter]

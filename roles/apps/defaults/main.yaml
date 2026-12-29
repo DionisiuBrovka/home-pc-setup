@@ -1,3 +1,6 @@
 ---
 # Идентификаторы графических приложений из Flathub.
-flatpak_apps: []
+flatpak_apps:
+  - md.obsidian.Obsidian
+  - com.google.Chrome
+  - org.telegram.desktop

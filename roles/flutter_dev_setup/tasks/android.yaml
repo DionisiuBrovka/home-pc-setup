@@ -1,0 +1,19 @@
+---
+- name: Устанавливаем компоненты Android SDK
+  ansible.builtin.command:
+    argv:
+      - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+      - "--sdk_root={{ flutter_android }}"
+      - "{{ item.package }}"
+    stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
+    creates: "{{ flutter_android }}/{{ item.path }}/package.xml"
+  loop:
+    - { package: platform-tools, path: platform-tools }
+    - { package: 'platforms;android-36', path: platforms/android-36 }
+    - { package: 'build-tools;36.0.0', path: build-tools/36.0.0 }
+    - { package: 'ndk;28.2.13676358', path: ndk/28.2.13676358 }
+  register: flutter_android_install
+  failed_when: >
+    flutter_android_install.rc != 0 or
+    'not accepted' in flutter_android_install.stdout or
+    'not accepted' in flutter_android_install.stderr
