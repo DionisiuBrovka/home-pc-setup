@@ -1,0 +1,6 @@
+---
+- name: Устанавливаем which
+  become: true
+  ansible.builtin.dnf5:
+    name: which
+    state: present

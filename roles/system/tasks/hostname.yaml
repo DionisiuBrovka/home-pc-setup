@@ -1,0 +1,5 @@
+---
+- name: Устанавливаем имя компьютера
+  ansible.builtin.hostname:
+    name: "{{ computer_name }}"
+  become: true

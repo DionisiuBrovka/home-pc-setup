@@ -1,0 +1,5 @@
+---
+- name: Устанавливаем часовой пояс
+  become: true
+  community.general.timezone:
+    name: "{{ system_timezone }}"

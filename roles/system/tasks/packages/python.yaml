@@ -5,8 +5,20 @@
     name: [python3, python3-pip, uv]
     state: present
 
-- name: Настраиваем автодополнение uv
-  ansible.builtin.import_tasks: ../completion.yaml
-  vars:
-    program: uv
-    completion_command: uv generate-shell-completion bash
+- name: Создаём пользовательский каталог автодополнений Bash
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/bash-completion/completions"
+    state: directory
+
+- name: Генерируем автодополнение uv
+  ansible.builtin.command: "uv generate-shell-completion bash"
+  register: uv_completion
+  changed_when: false
+
+- name: Сохраняем автодополнение uv
+  ansible.builtin.copy:
+    content: "{{ uv_completion.stdout }}\n"
+    dest: "{{ home_dir }}/.local/share/bash-completion/completions/uv"
+    mode: '0644'
+    validate: /usr/bin/bash -n %s
+  when: not ansible_check_mode

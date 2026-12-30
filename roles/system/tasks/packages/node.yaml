@@ -13,8 +13,20 @@
     create: true
     mode: '0600'
 
-- name: Настраиваем автодополнение npm
-  ansible.builtin.import_tasks: ../completion.yaml
-  vars:
-    program: npm
-    completion_command: npm completion
+- name: Создаём пользовательский каталог автодополнений Bash
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/bash-completion/completions"
+    state: directory
+
+- name: Генерируем автодополнение npm
+  ansible.builtin.command: "npm completion"
+  register: npm_completion
+  changed_when: false
+
+- name: Сохраняем автодополнение npm
+  ansible.builtin.copy:
+    content: "{{ npm_completion.stdout }}\n"
+    dest: "{{ home_dir }}/.local/share/bash-completion/completions/npm"
+    mode: '0644'
+    validate: /usr/bin/bash -n %s
+  when: not ansible_check_mode

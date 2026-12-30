@@ -1,0 +1,6 @@
+---
+- name: Устанавливаем unzip
+  become: true
+  ansible.builtin.dnf5:
+    name: unzip
+    state: present

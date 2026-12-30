@@ -1,0 +1,6 @@
+---
+- name: Устанавливаем tar
+  become: true
+  ansible.builtin.dnf5:
+    name: tar
+    state: present

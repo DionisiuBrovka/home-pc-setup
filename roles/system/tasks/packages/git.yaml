@@ -6,26 +6,92 @@
     state: present
 
 # Меняем только перечисленные параметры, сохраняем остальные настройки Git.
-- name: Настраиваем Git
-  community.general.git_config:
-    scope: global
-    name: "{{ item.key }}"
-    value: "{{ item.value }}"
+- name: Настраиваем Git для текущего пользователя
   environment:
     GIT_CONFIG_GLOBAL: "{{ home_dir }}/.gitconfig"
-  loop:
-    - {key: user.name, value: "{{ git_name }}"}
-    - {key: user.email, value: "{{ git_email }}"}
-    - {key: core.editor, value: hx}
-    - {key: init.defaultBranch, value: main}
-    - {key: alias.lg, value: "log --oneline --graph --decorate --all"}
-    - {key: alias.last, value: "log -1 --stat"}
-    - {key: alias.st, value: "status --short --branch"}
-    - {key: alias.br, value: "branch"}
-    - {key: alias.sw, value: "switch"}
-    - {key: alias.new, value: "switch -c"}
-    - {key: alias.cm, value: "commit -m"}
-    - {key: alias.df, value: "diff"}
-    - {key: alias.ds, value: "diff --staged"}
-    - {key: alias.unstage, value: "restore --staged --"}
-  when: item.value | length > 0
+  block:
+    - name: Задаём имя автора коммитов
+      community.general.git_config:
+        scope: global
+        name: user.name
+        value: "{{ git_name }}"
+      when: git_name | length > 0
+
+    - name: Задаём почту автора коммитов
+      community.general.git_config:
+        scope: global
+        name: user.email
+        value: "{{ git_email }}"
+      when: git_email | length > 0
+
+    - name: Выбираем Helix редактором Git
+      community.general.git_config:
+        scope: global
+        name: core.editor
+        value: "hx"
+
+    - name: Задаём основную ветку main
+      community.general.git_config:
+        scope: global
+        name: init.defaultBranch
+        value: "main"
+
+    - name: Добавляем сокращение git lg
+      community.general.git_config:
+        scope: global
+        name: alias.lg
+        value: "log --oneline --graph --decorate --all"
+
+    - name: Добавляем сокращение git last
+      community.general.git_config:
+        scope: global
+        name: alias.last
+        value: "log -1 --stat"
+
+    - name: Добавляем сокращение git st
+      community.general.git_config:
+        scope: global
+        name: alias.st
+        value: "status --short --branch"
+
+    - name: Добавляем сокращение git br
+      community.general.git_config:
+        scope: global
+        name: alias.br
+        value: "branch"
+
+    - name: Добавляем сокращение git sw
+      community.general.git_config:
+        scope: global
+        name: alias.sw
+        value: "switch"
+
+    - name: Добавляем сокращение git new
+      community.general.git_config:
+        scope: global
+        name: alias.new
+        value: "switch -c"
+
+    - name: Добавляем сокращение git cm
+      community.general.git_config:
+        scope: global
+        name: alias.cm
+        value: "commit -m"
+
+    - name: Добавляем сокращение git df
+      community.general.git_config:
+        scope: global
+        name: alias.df
+        value: "diff"
+
+    - name: Добавляем сокращение git ds
+      community.general.git_config:
+        scope: global
+        name: alias.ds
+        value: "diff --staged"
+
+    - name: Добавляем сокращение git unstage
+      community.general.git_config:
+        scope: global
+        name: alias.unstage
+        value: "restore --staged --"

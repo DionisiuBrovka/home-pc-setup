@@ -1,0 +1,6 @@
+---
+- name: Устанавливаем curl
+  become: true
+  ansible.builtin.dnf5:
+    name: curl
+    state: present

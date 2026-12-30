@@ -5,48 +5,40 @@
 - ansible.builtin.import_tasks: drivers.yaml
   tags: [drivers, nvidia]
 
-- ansible.builtin.import_tasks: nvidia.yaml
-  tags: [drivers, nvidia]
-
-- name: Устанавливаем часовой пояс
-  become: true
-  community.general.timezone:
-    name: "{{ system_timezone }}"
+- ansible.builtin.import_tasks: timezone.yaml
   tags: [timezone]
 
-- name: Устанавливаем имя компьютера
-  ansible.builtin.hostname:
-    name: "{{ computer_name }}"
-  become: true
+- ansible.builtin.import_tasks: hostname.yaml
   tags: [hostname]
 
 - ansible.builtin.import_tasks: folders.yaml
   tags: [folders]
 
-- name: Создаём приватный каталог SSH
-  ansible.builtin.file:
-    path: "{{ home_dir }}/.ssh"
-    state: directory
-    mode: '0700'
-  tags: [ssh, secrets, network, authorized_keys, sshd]
-
-- ansible.builtin.import_tasks: ssh_keys.yaml
+- ansible.builtin.import_tasks: secrets.yaml
   tags: [secrets, ssh]
 
-- ansible.builtin.import_tasks: network.yaml
+- ansible.builtin.import_tasks: ssh.yaml
   tags: [network, ssh]
 
-- ansible.builtin.import_tasks: packages/sshd.yaml
+- ansible.builtin.import_tasks: sshd.yaml
   tags: [ssh, sshd]
-  when: laptop_access is defined and laptop_access is not skipped and not ansible_check_mode
 
-- ansible.builtin.import_tasks: packages/codecs.yaml
+- ansible.builtin.import_tasks: codecs.yaml
   tags: [packages, codecs]
 
-- ansible.builtin.import_tasks: packages/utilities.yaml
-  tags: [packages, utilities]
+- ansible.builtin.import_tasks: packages/curl.yaml
+  tags: [packages, utilities, curl]
 
-- ansible.builtin.import_tasks: packages/fonts.yaml
+- ansible.builtin.import_tasks: packages/which.yaml
+  tags: [packages, utilities, which]
+
+- ansible.builtin.import_tasks: packages/unzip.yaml
+  tags: [packages, utilities, unzip]
+
+- ansible.builtin.import_tasks: packages/tar.yaml
+  tags: [packages, utilities, tar]
+
+- ansible.builtin.import_tasks: fonts.yaml
   tags: [packages, fonts]
 
 - ansible.builtin.import_tasks: packages/helix.yaml

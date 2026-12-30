@@ -1,17 +1,11 @@
 ---
-- name: Устанавливаем helix
+- name: Устанавливаем Helix
   become: true
   ansible.builtin.dnf5:
     name: helix
     state: present
-    
-- name: Создаём каталог настроек helix
-  ansible.builtin.file:
-    path: "{{ home_dir }}/.config/helix/themes"
-    state: directory
-  tags: [theme]
 
-- name: Создаём каталог темы helix
+- name: Создаём каталог тем Helix
   ansible.builtin.file:
     path: "{{ home_dir }}/.config/helix/themes"
     state: directory

@@ -1,3 +1,2 @@
 ---
 system_timezone: Europe/Minsk
-system_packages: [curl, which, unzip, tar]

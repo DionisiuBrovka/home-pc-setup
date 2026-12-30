@@ -1,5 +1,9 @@
 ---
 - name: Настраиваем SSH-сервер после импорта authorized_keys
+  when:
+    - not ansible_check_mode
+    - laptop_access is defined
+    - laptop_access is not skipped
   become: true
   block:
     - name: Устанавливаем OpenSSH Server
