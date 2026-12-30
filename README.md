@@ -23,14 +23,14 @@ ansible-galaxy collection install -r requirements.yaml
 
 ## Структура
 
-`main.yaml` проверяет подключение, Fedora и пользователя, затем запускает роли по порядку. В каждой роли `tasks/main.yaml` задаёт порядок задач. Шаблоны лежат в `templates/` своей роли, шрифты — в `roles/system/files/`.
+`main.yaml` проверяет подключение, Fedora и пользователя, затем запускает роли по порядку. В каждой роли `tasks/main.yaml` перечисляет импорты в порядке запуска и их теги. Установка, включение и настройки программы собраны в одном файле задач. Шаблоны лежат в `templates/` своей роли, шрифты — в `roles/system/files/`.
 
 | Роль | Что делает | Теги отдельных шагов |
 | --- | --- | --- |
-| `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
-| `apps` | Устанавливает приложения из Flathub, VSCodium и Syncthing | `apps`, `codium`, `syncthing` |
-| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `keyboard`, `wallpaper`, `extensions`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
-| `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages` |
+| `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
+| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `handy`, `handy-paste`, `codium`, `syncthing` |
+| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
+| `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `flutter-sdk` |
 
 При первом запуске используйте полный сценарий, чтобы установить зависимости. Для повторного запуска можно выбрать роль или отдельные шаги. В `roles/system/tasks/packages/` у каждой программы есть файл с установкой и настройками. Имя файла без расширения служит тегом. Например, `--tags yazi` подключает COPR, устанавливает Yazi, создаёт конфиги и добавляет команду `y`.
 
@@ -39,11 +39,12 @@ ansible-galaxy collection install -r requirements.yaml
 - `timezone` задаёт часовой пояс `system_timezone` (по умолчанию `Europe/Minsk`).
 - `wallpaper` устанавливает `roles/gnome/files/foo.png` как фон рабочего стола для обеих тем GNOME. Изображение заполняет экран с сохранением пропорций.
 - `keyboard` добавляет русскую раскладку GNOME, сохраняя текущие источники ввода. Если список пуст, задаёт US и RU. Переключение по умолчанию — Super + Пробел.
+- `./setup.sh local --tags shortcuts -K` добавляет Ctrl+Super+S для вызова панели снимков экрана GNOME, сохраняя Print и другие назначенные сочетания. Сочетание задаёт `gnome_screenshot_shortcut`.
 - `./setup.sh local --tags dash-to-dock -K` устанавливает и включает Dash to Dock. Если док не появился, выйдите из сеанса GNOME и войдите снова.
-- `./setup.sh local --tags blur-my-shell -K` устанавливает RPM Blur my Shell и включает расширение. Настройки расширений лежат в `roles/gnome/files/extensions.ini`. Чтобы найти нужный ключ, запустите `dconf watch /org/gnome/shell/extensions/` и измените параметр в интерфейсе GNOME. Если эффект не появился, выйдите из сеанса GNOME и войдите снова.
+- `./setup.sh local --tags blur-my-shell -K` устанавливает RPM Blur my Shell и включает расширение. Настройки Blur my Shell лежат в `roles/gnome/files/blur-my-shell.ini`. Чтобы найти нужный ключ, запустите `dconf watch /org/gnome/shell/extensions/` и измените параметр в интерфейсе GNOME. Если эффект не появился, выйдите из сеанса GNOME и войдите снова.
 - `codecs` подключает RPM Fusion Free и устанавливает дополнительные кодеки FFmpeg и GStreamer. В режиме `--check` проверяется только пакет ключей.
 - `update` обновляет RPM-пакеты Fedora.
-- `drivers` последовательно запускает `update.yaml`, `drivers.yaml` и `nvidia.yaml`. Тег `nvidia` выполняет подготовку прошивок, Mesa и ядра и проверяет RTX 4060 без общего обновления Fedora.
+- `drivers` сначала обновляет систему через `update.yaml`, затем выполняет все шаги установки драйверов из `drivers.yaml`. Тег `nvidia` выполняет подготовку прошивок, Mesa и ядра и проверяет RTX 4060 без общего обновления Fedora.
 - `packages` запускает установку и настройку всех системных программ, включая Codex и OpenCode.
 - `bash` подключает bash-completion и добавляет `~/.local/bin` в PATH. Этот шаг также выполняется для тегов `git`, `python` и `node`. После настройки откройте новый терминал.
 - `git` добавляет сокращения для статуса (`git st`), веток (`git br`, `git sw имя`, `git new имя`), коммита (`git cm "описание"`), изменений (`git df`, `git ds`), снятия файла с индекса (`git unstage файл`) и истории (`git lg`, `git last`).
@@ -66,7 +67,39 @@ ansible-galaxy collection install -r requirements.yaml
 
 Оба режима используют файлы в `group_vars/home_pc/`. В `settings.yaml` проверьте имя ПК, автора Git, адреса SSH и путь к флешке. В `folders.yaml` перечислены домашние каталоги, в `theme.yaml` хранится палитра. Для личных изменений можно передать `-e @local.yaml`. Git игнорирует этот файл.
 
-В `roles/system/defaults/main.yaml` задан список вспомогательных утилит `system_packages`. Их устанавливает `packages/utilities.yaml`. Состав настраиваемых программ задают импорты в `roles/system/tasks/main.yaml`. Для исключения отдельной программы используйте, например, `--skip-tags kitty`. В `flatpak_apps` в `roles/apps/defaults/main.yaml` добавьте идентификаторы графических приложений из Flathub. По умолчанию в список включены Obsidian (`md.obsidian.Obsidian`), Google Chrome (`com.google.Chrome`) и Telegram Desktop (`org.telegram.desktop`). Оба списка можно переопределить в `local.yaml`. После настройки системы применить его отдельно можно командой `./setup.sh local --tags apps -K`.
+## Как изменить набор программ
+
+| Что нужно изменить | Где искать |
+| --- | --- |
+| Python, pip и uv | `roles/system/tasks/packages/python.yaml` |
+| Node.js и npm | `roles/system/tasks/packages/node.yaml` |
+| curl, which, unzip и tar | Отдельные файлы в `roles/system/tasks/packages/`, общий тег `utilities` |
+| Приложения и службы | `roles/apps/tasks/` |
+| Расширения GNOME | `roles/gnome/tasks/extensions/` |
+| FVM, Java, Android SDK и Flutter | `roles/flutter_dev_setup/tasks/` |
+
+Для разового исключения программы используйте `--skip-tags kitty`. Для постоянного изменения набора программ отредактируйте импорты в `tasks/main.yaml` нужной роли. Старые переменные `system_packages` и `flatpak_apps` больше не применяются. Если вы задавали их в `local.yaml`, перенесите изменения в список импортов перед полным запуском.
+
+Чтобы добавить приложение из Flathub, скопируйте `roles/apps/tasks/orcaslicer.yaml`, замените название и идентификатор приложения. В `roles/apps/tasks/main.yaml` добавьте импорт с собственным тегом и общим тегом `flatpak-apps`. Например, для OrcaSlicer запись выглядит так
+
+```yaml
+- ansible.builtin.import_tasks: orcaslicer.yaml
+  tags: [orcaslicer, flatpak-apps]
+```
+
+На чистой системе включите тег `flatpak` для подключения Flathub. На настроенной машине достаточно тега приложения.
+
+```bash
+./setup.sh local --tags flatpak,orcaslicer -K
+./setup.sh local --tags orcaslicer -K
+./setup.sh local --tags flatpak-apps --skip-tags telegram -K
+```
+
+## Handy в GNOME Wayland
+
+`./setup.sh local --tags handy -K` устанавливает AppImage для x86_64 с проверкой SHA-256, ярлык GNOME и [настройки диктовки](https://handy.computer/docs/linux). Откройте Handy из меню и выберите модель с поддержкой нужного языка. Нажмите Ctrl+Alt+Пробел для начала записи и ещё раз для остановки. Сочетание задаёт `handy_shortcut`.
+
+Для автовставки используются wl-clipboard и системная служба ydotool. Ярлык и сочетание передают Handy путь к сокету `/run/ydotool/handy`. Программы текущего пользователя могут имитировать ввод через этот сокет. Роль не добавляет пользователя в группу input. Чтобы пропустить настройку службы при установке, добавьте `--skip-tags handy-paste`.
 
 ## SSH и флешка
 
@@ -97,6 +130,7 @@ flutter devices
 
 - В `~/Tools/fvm` находится FVM. Он хранит версии Flutter вместе с Dart в `~/SDK/flutter/versions`. Путь к SDK для редактора — `~/SDK/flutter/default`. По умолчанию используется канал stable. Для конкретного выпуска передайте `-e flutter_version=X.Y.Z`.
 - В `~/SDK/android` находятся Android SDK, Platform Tools, Build Tools и NDK. Для сборки используется Temurin JDK 21 из `~/SDK/jdk-21`. Для запуска подключите телефон с включённой отладкой по USB и подтвердите доступ. Эмулятор и Android Studio роль не устанавливает.
+- Теги `fvm` и `java` устанавливают соответствующий инструмент с системными зависимостями. Тег `android` также устанавливает JDK. Тег `flutter-sdk` выполняет всю цепочку установки Flutter, включая FVM и Android SDK.
 - Тег `flutter-packages` устанавливает системные зависимости сборки Linux и Chromium для Web. Для проверки запустите в каталоге Flutter-проекта `flutter run -d linux`, `flutter run -d chrome` или `flutter build apk --debug`.
 
 Роль добавляет в `~/.bashrc` блок ANSIBLE FLUTTER. После обновления окружения перезапустите открытые терминалы редактора.
