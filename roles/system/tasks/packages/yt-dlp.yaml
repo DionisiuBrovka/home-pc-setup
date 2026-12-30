@@ -1,0 +1,48 @@
+---
+- name: Проверяем архитектуру для сборки yt-dlp
+  ansible.builtin.assert:
+    that: ansible_facts.architecture == 'x86_64'
+
+- name: Проверяем наличие зависимостей yt-dlp
+  ansible.builtin.command: rpm -q --whatprovides /usr/bin/ffmpeg /usr/bin/ffprobe /usr/bin/node
+  register: yt_dlp_dependencies
+  changed_when: false
+  failed_when: yt_dlp_dependencies.rc not in [0, 1, 2, 3]
+  check_mode: false
+
+- name: Устанавливаем FFmpeg и Node.js для yt-dlp
+  become: true
+  ansible.builtin.dnf5:
+    name: [ffmpeg-free, nodejs]
+    state: present
+  when: yt_dlp_dependencies.rc != 0
+
+- name: Создаём каталог yt-dlp
+  ansible.builtin.file:
+    path: "{{ home_dir }}/Tools/yt-dlp"
+    state: directory
+
+- name: Загружаем официальную сборку yt-dlp для Linux
+  ansible.builtin.get_url:
+    url: https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12/yt-dlp_linux
+    dest: "{{ home_dir }}/Tools/yt-dlp/yt-dlp"
+    checksum: sha256:57fb976d662123be366065e364f0f4a8924007c2988c7b1ca3b309201333cc7a
+    mode: '0755'
+
+- name: Включаем поддержку Node.js в yt-dlp
+  ansible.builtin.lineinfile:
+    path: "{{ home_dir }}/Tools/yt-dlp/yt-dlp.conf"
+    line: --js-runtimes node
+    create: true
+    mode: '0644'
+
+- name: Создаём каталог пользовательских команд
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/bin"
+    state: directory
+
+- name: Добавляем команду yt-dlp в пользовательский PATH
+  ansible.builtin.file:
+    src: "{{ home_dir }}/Tools/yt-dlp/yt-dlp"
+    dest: "{{ home_dir }}/.local/bin/yt-dlp"
+    state: link

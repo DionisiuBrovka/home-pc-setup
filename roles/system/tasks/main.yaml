@@ -71,6 +71,9 @@
 - ansible.builtin.import_tasks: packages/yazi.yaml
   tags: [packages, yazi]
 
+- ansible.builtin.import_tasks: packages/yt-dlp.yaml
+  tags: [packages, utilities, yt-dlp]
+
 - ansible.builtin.import_tasks: packages/flatpak.yaml
   tags: [packages, flatpak]
 
