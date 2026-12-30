@@ -13,3 +13,6 @@
 
 - ansible.builtin.import_tasks: flutter.yaml
   tags: [flutter-sdk]
+
+- ansible.builtin.import_tasks: android-studio.yaml
+  tags: [android-studio]

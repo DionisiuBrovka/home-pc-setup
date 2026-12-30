@@ -30,7 +30,7 @@ ansible-galaxy collection install -r requirements.yaml
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `bat`, `tldr`, `scrcpy`, `yt-dlp`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
 | `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
 | `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `caffeine`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
-| `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `flutter-sdk` |
+| `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `android-studio`, `flutter-sdk` |
 
 При первом запуске используйте полный сценарий, чтобы установить зависимости. Для повторного запуска можно выбрать роль или отдельные шаги. В `roles/system/tasks/packages/` у каждой программы есть файл с установкой и настройками. Имя файла без расширения служит тегом. Например, `--tags yazi` подключает COPR, устанавливает Yazi, создаёт конфиги и добавляет команду `y`.
 
@@ -138,7 +138,8 @@ flutter devices
 По умолчанию роль оставляет принятие лицензий пользователю. При первой установке без этого параметра выполните после запуска `source ~/.bashrc`, затем `sdkmanager platform-tools` и повторите `./setup.sh local --tags flutter -K`.
 
 - В `~/Tools/fvm` находится FVM. Он хранит версии Flutter вместе с Dart в `~/SDK/flutter/versions`. Путь к SDK для редактора — `~/SDK/flutter/default`. По умолчанию используется канал stable. Для конкретного выпуска передайте `-e flutter_version=X.Y.Z`.
-- В `~/SDK/android` находятся Android SDK, Platform Tools, Build Tools и NDK. Для сборки используется Temurin JDK 21 из `~/SDK/jdk-21`. Для запуска подключите телефон с включённой отладкой по USB и подтвердите доступ. Эмулятор и Android Studio роль не устанавливает.
+- В `~/SDK/android` находятся Android SDK, Platform Tools, Build Tools и NDK. Для сборки используется Temurin JDK 21 из `~/SDK/jdk-21`. Для запуска подключите телефон с включённой отладкой по USB и подтвердите доступ. Эмулятор роль не устанавливает.
+- `./setup.sh local --tags android-studio` устанавливает Android Studio в `~/Tools/android-studio`, добавляет ярлык GNOME с `ANDROID_HOME=~/SDK/android` и указывает путь к IDE уже установленному Flutter. При первом запуске завершите мастер настройки с существующим SDK. Для разработки на Flutter в IDE установите плагин Flutter и предложенный им Dart.
 - Теги `fvm` и `java` устанавливают соответствующий инструмент с системными зависимостями. Тег `android` также устанавливает JDK. Тег `flutter-sdk` выполняет всю цепочку установки Flutter, включая FVM и Android SDK.
 - Тег `flutter-packages` устанавливает системные зависимости сборки Linux и Chromium для Web. Для проверки запустите в каталоге Flutter-проекта `flutter run -d linux`, `flutter run -d chrome` или `flutter build apk --debug`.
 

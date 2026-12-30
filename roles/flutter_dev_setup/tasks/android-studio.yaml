@@ -1,0 +1,72 @@
+---
+- name: Проверяем архитектуру Android Studio
+  ansible.builtin.assert:
+    that: ansible_facts.architecture == 'x86_64'
+
+- name: Создаём каталог инструментов для Android Studio
+  ansible.builtin.file:
+    path: "{{ home_dir }}/Tools"
+    state: directory
+
+- name: Проверяем наличие Android Studio
+  ansible.builtin.stat:
+    path: "{{ home_dir }}/Tools/android-studio/bin/studio"
+  register: studio_binary
+
+- name: Устанавливаем Android Studio
+  when: not studio_binary.stat.exists
+  block:
+    - name: Загружаем Android Studio Rabbit 3 Patch 1
+      ansible.builtin.get_url:
+        url: https://dl.google.com/dl/android/studio/ide-zips/2026.2.3.7/android-studio-rabbit3-patch1-linux.tar.gz
+        dest: "{{ home_dir }}/Tools/android-studio-2026.2.3.7.tar.gz"
+        checksum: sha256:f2f7667e61226e0550d41f3382cd3da68774464b99146d5daa2e744bfda9cad9
+        timeout: 120
+      register: studio_archive
+
+    - name: Распаковываем Android Studio
+      ansible.builtin.command:
+        argv: [tar, -xzf, "{{ studio_archive.dest }}", -C, "{{ home_dir }}/Tools"]
+        creates: "{{ home_dir }}/Tools/android-studio/bin/studio"
+
+    - name: Удаляем установочный архив Android Studio
+      ansible.builtin.file:
+        path: "{{ studio_archive.dest }}"
+        state: absent
+
+- name: Создаём пользовательский каталог ярлыков
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/applications"
+    state: directory
+
+- name: Добавляем Android Studio в меню GNOME
+  ansible.builtin.copy:
+    dest: "{{ home_dir }}/.local/share/applications/android-studio.desktop"
+    mode: '0644'
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Android Studio
+      Exec=env ANDROID_HOME={{ flutter_android }} "{{ home_dir }}/Tools/android-studio/bin/studio" %f
+      Icon={{ home_dir }}/Tools/android-studio/bin/studio.svg
+      Categories=Development;IDE;
+      StartupWMClass=jetbrains-studio
+
+- name: Проверяем наличие Flutter
+  ansible.builtin.stat:
+    path: "{{ flutter_cache }}/default/bin/flutter"
+  register: studio_flutter
+
+- name: Подключаем Android Studio к Flutter
+  when: studio_flutter.stat.exists
+  environment: "{{ flutter_environment }}"
+  block:
+    - name: Читаем настройки Flutter для Android Studio
+      ansible.builtin.command: flutter config --list
+      changed_when: false
+      register: studio_config
+
+    - name: Указываем Flutter путь к Android Studio
+      ansible.builtin.command:
+        argv: [flutter, config, --android-studio-dir, "{{ home_dir }}/Tools/android-studio"]
+      when: "'android-studio-dir: ' ~ home_dir ~ '/Tools/android-studio' not in studio_config.stdout"
