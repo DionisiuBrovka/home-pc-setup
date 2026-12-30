@@ -2,5 +2,5 @@
 - name: Устанавливаем зависимости настроек GNOME
   become: true
   ansible.builtin.dnf5:
-    name: [dconf, python3-psutil, python3-gobject]
+    name: [dconf, python3-psutil, python3-gobject, gvfs]
     state: present

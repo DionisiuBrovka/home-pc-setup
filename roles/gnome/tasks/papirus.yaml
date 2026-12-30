@@ -61,3 +61,13 @@
       community.general.dconf:
         key: /org/gnome/desktop/interface/icon-theme
         value: "'Papirus-Dark'"
+
+    - name: Назначаем тематические значки Papirus обычным папкам
+      ansible.builtin.script:
+        cmd: >-
+          papirus_folders.py {{ home_dir | quote }}
+          {{ papirus_folder_icons | to_json | quote }}
+          {{ user_folders.keys() | list | to_json | quote }}
+        executable: /usr/bin/python3
+      register: papirus_icons
+      changed_when: papirus_icons.stdout | trim != ''

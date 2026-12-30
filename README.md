@@ -37,6 +37,7 @@ ansible-galaxy collection install -r requirements.yaml
 - `./setup.sh local --tags syncthing -K` устанавливает Syncthing из Fedora, запускает пользовательскую службу и включает её автозапуск при входе. Добавьте устройства и выберите общие папки в [локальном веб-интерфейсе](http://127.0.0.1:8384/).
 - `./setup.sh local --tags rounded-window-corners` ставит Rounded Window Corners Reborn для GNOME 51. Радиус скругления составляет 15 пикселей, включая развёрнутые и полноэкранные окна. После установки заново войдите в сеанс GNOME.
 - `./setup.sh local --tags papirus -K` устанавливает Papirus-Dark с зелёными папками в `~/.local/share/icons` и включает тему значков GNOME.
+  В `group_vars/home_pc/folders.yaml` список `papirus_folder_icons` задаёт значки для папок из `user_folders`. Уже назначенные значки сохраняются. Чтобы создать папки и применить значки за один запуск, используйте `--tags folders,papirus`.
 - `timezone` задаёт часовой пояс `system_timezone` (по умолчанию `Europe/Minsk`).
 - `wallpaper` устанавливает `roles/gnome/files/foo.png` как фон рабочего стола для обеих тем GNOME. Изображение заполняет экран с сохранением пропорций.
 - `keyboard` добавляет русскую раскладку GNOME, сохраняя текущие источники ввода. Если список пуст, задаёт US и RU. Переключение по умолчанию — Super + Пробел.

@@ -14,3 +14,14 @@ user_folders:
   Backups: "Резервные копии важных файлов и настроек."
   ISO: "Образы дисков: установщики систем и прошивки."
   Tools: "Инструменты: установленные и настроенные утилиты для работы."
+
+# Суффиксы значков folder-green-*.svg из Papirus.
+papirus_folder_icons:
+  Agents: image-people
+  Backups: backup
+  ISO: cd
+  MCP: network
+  Sandbox: vbox
+  SDK: code
+  Skills: books
+  Tools: applications
