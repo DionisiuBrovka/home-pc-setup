@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Obsidian из Flathub
+  become: true
+  community.general.flatpak:
+    name: md.obsidian.Obsidian
+    remote: flathub
+    method: system
+    state: present

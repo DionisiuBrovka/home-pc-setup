@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Drift из Flathub
+  become: true
+  community.general.flatpak:
+    name: org.cutwire.Drift
+    remote: flathub
+    method: system
+    state: present

@@ -1,0 +1,106 @@
+---
+- name: Создаём каталог пользовательских команд
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+- name: Создаём каталог ярлыков GNOME
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/applications"
+    state: directory
+    mode: "0755"
+
+- name: Создаём каталог для значка Handy
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/share/handy"
+    state: directory
+    mode: "0755"
+
+- name: Устанавливаем Handy из официального AppImage для x86_64
+  ansible.builtin.get_url:
+    url: "https://github.com/cjpais/Handy/releases/download/v{{ handy_version }}/Handy_{{ handy_version }}_amd64.AppImage"
+    dest: "{{ home_dir }}/.local/bin/handy"
+    checksum: "{{ handy_checksum }}"
+    mode: "0755"
+    timeout: 120
+  register: handy_appimage
+
+- name: Извлекаем значок Handy
+  ansible.builtin.command:
+    argv:
+      - "{{ home_dir }}/.local/bin/handy"
+      - --appimage-extract
+      - usr/share/icons/hicolor/128x128/apps/handy.png
+    chdir: "{{ home_dir }}/.local/share/handy"
+    creates: "{{ omit if handy_appimage.changed else handy_icon }}"
+  when: not ansible_check_mode
+
+- name: Добавляем Handy в меню GNOME
+  ansible.builtin.template:
+    src: handy.desktop.j2
+    dest: "{{ home_dir }}/.local/share/applications/handy.desktop"
+    mode: "0644"
+
+- name: Читаем пользовательские сочетания клавиш GNOME
+  ansible.builtin.command: gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings
+  register: handy_bindings
+  changed_when: false
+  check_mode: false
+
+- name: Задаём имя сочетания Handy
+  community.general.dconf:
+    key: "{{ handy_binding_path }}name"
+    value: "'Handy'"
+
+- name: Назначаем клавиши для диктовки
+  community.general.dconf:
+    key: "{{ handy_binding_path }}binding"
+    value: "{{ handy_shortcut | to_json }}"
+
+- name: Привязываем запуск и остановку диктовки
+  community.general.dconf:
+    key: "{{ handy_binding_path }}command"
+    value: "{{ (handy_command ~ ' --toggle-transcription') | to_json }}"
+
+- name: Добавляем Handy к существующим сочетаниям GNOME
+  community.general.dconf:
+    key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings
+    value: "{{ (bindings + [handy_binding_path]) | to_json }}"
+  vars:
+    bindings: "{{ handy_bindings.stdout | replace('@as ', '') | from_yaml }}"
+  when: handy_binding_path not in bindings
+
+- name: Настраиваем автоматическую вставку Handy в GNOME Wayland
+  tags: [handy-paste]
+  become: true
+  block:
+    - name: Устанавливаем инструменты ввода и буфера обмена
+      ansible.builtin.dnf5:
+        name: [ydotool, wl-clipboard]
+        state: present
+
+    - name: Создаём каталог настроек службы ydotool
+      ansible.builtin.file:
+        path: /etc/systemd/system/ydotool.service.d
+        state: directory
+        mode: "0755"
+
+    - name: Разрешаем доступ к сокету только пользователю Handy
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/ydotool.service.d/handy.conf
+        mode: "0644"
+        content: |
+          [Service]
+          RuntimeDirectory=ydotool
+          ExecStart=
+          ExecStart=/usr/bin/ydotoold --socket-path=/run/ydotool/handy --socket-own={{ ansible_facts.user_uid }}:{{ ansible_facts.user_gid }} --socket-perm=0600
+      register: handy_service_config
+
+    - name: Включаем службу ydotool
+      ansible.builtin.systemd_service:
+        name: ydotool.service
+        enabled: true
+        daemon_reload: "{{ handy_service_config.changed }}"
+        state: "{{ 'restarted' if handy_service_config.changed else 'started' }}"
+      when: not ansible_check_mode

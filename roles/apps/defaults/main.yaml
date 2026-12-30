@@ -1,6 +1,7 @@
 ---
-# Идентификаторы графических приложений из Flathub.
-flatpak_apps:
-  - md.obsidian.Obsidian
-  - com.google.Chrome
-  - org.telegram.desktop
+handy_version: "0.10.3"
+handy_checksum: sha256:4ae28542186adc8e8c2a2cbbc48db6b0b25fce61391a24e44d80a0dac85a7891
+handy_shortcut: "<Control><Alt>space"
+handy_binding_path: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/handy/
+handy_command: /usr/bin/env YDOTOOL_SOCKET=/run/ydotool/handy "{{ home_dir }}/.local/bin/handy"
+handy_icon: "{{ home_dir }}/.local/share/handy/squashfs-root/usr/share/icons/hicolor/128x128/apps/handy.png"

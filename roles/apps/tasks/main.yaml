@@ -1,15 +1,24 @@
 ---
-- name: Устанавливаем графические приложения из Flathub
-  become: true
-  community.general.flatpak:
-    name: "{{ flatpak_apps }}"
-    remote: flathub
-    method: system
-    state: present
-  when: flatpak_apps | length > 0
+- ansible.builtin.import_tasks: obsidian.yaml
+  tags: [obsidian, flatpak-apps]
+
+- ansible.builtin.import_tasks: chrome.yaml
+  tags: [chrome, flatpak-apps]
+
+- ansible.builtin.import_tasks: telegram.yaml
+  tags: [telegram, flatpak-apps]
+
+- ansible.builtin.import_tasks: drift.yaml
+  tags: [drift, flatpak-apps]
+
+- ansible.builtin.import_tasks: orcaslicer.yaml
+  tags: [orcaslicer, flatpak-apps]
 
 - ansible.builtin.import_tasks: codium.yaml
   tags: [codium]
 
 - ansible.builtin.import_tasks: syncthing.yaml
   tags: [syncthing]
+
+- ansible.builtin.import_tasks: handy.yaml
+  tags: [handy]

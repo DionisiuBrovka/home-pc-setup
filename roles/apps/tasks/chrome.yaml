@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Google Chrome из Flathub
+  become: true
+  community.general.flatpak:
+    name: com.google.Chrome
+    remote: flathub
+    method: system
+    state: present
