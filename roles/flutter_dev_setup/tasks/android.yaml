@@ -1,19 +1,118 @@
 ---
-- name: Устанавливаем компоненты Android SDK
-  ansible.builtin.command:
-    argv:
-      - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
-      - "--sdk_root={{ flutter_android }}"
-      - "{{ item.package }}"
-    stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
-    creates: "{{ flutter_android }}/{{ item.path }}/package.xml"
-  loop:
-    - { package: platform-tools, path: platform-tools }
-    - { package: 'platforms;android-36', path: platforms/android-36 }
-    - { package: 'build-tools;36.0.0', path: build-tools/36.0.0 }
-    - { package: 'ndk;28.2.13676358', path: ndk/28.2.13676358 }
-  register: flutter_android_install
-  failed_when: >
-    flutter_android_install.rc != 0 or
-    'not accepted' in flutter_android_install.stdout or
-    'not accepted' in flutter_android_install.stderr
+- name: Создаём каталог для Android Command-line Tools
+  ansible.builtin.file:
+    path: "{{ flutter_android }}/cmdline-tools"
+    state: directory
+
+- name: Проверяем наличие Android Command-line Tools
+  ansible.builtin.stat:
+    path: "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+  register: android_binary
+
+- name: Устанавливаем Android Command-line Tools
+  when:
+    - not ansible_check_mode
+    - not android_binary.stat.exists
+  block:
+    - name: Создаём каталог загрузок
+      ansible.builtin.file:
+        path: "{{ home_dir }}/.cache/flutter-setup"
+        state: directory
+
+    - name: Загружаем Android Command-line Tools с проверкой SHA-256
+      ansible.builtin.get_url:
+        url: "https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip"
+        dest: "{{ home_dir }}/.cache/flutter-setup/commandlinetools-linux-17093898_latest.zip"
+        checksum: "sha256:c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3"
+        timeout: 120
+      register: android_archive
+
+    - name: Распаковываем Android Command-line Tools
+      ansible.builtin.unarchive:
+        src: "{{ android_archive.dest }}"
+        remote_src: true
+        dest: "{{ flutter_android }}/cmdline-tools"
+
+- name: Проверяем каталог latest
+  ansible.builtin.stat:
+    path: "{{ flutter_android }}/cmdline-tools/latest"
+  register: flutter_android_latest
+
+- name: Подключаем текущие инструменты Android SDK
+  ansible.builtin.file:
+    src: cmdline-tools
+    dest: "{{ flutter_android }}/cmdline-tools/latest"
+    state: link
+  when: not ansible_check_mode and not flutter_android_latest.stat.exists
+
+- name: Проверяем наличие лицензии Android SDK
+  ansible.builtin.stat:
+    path: "{{ flutter_android }}/licenses/android-sdk-license"
+  register: flutter_license
+
+- name: Подсказываем, как принять лицензию вручную
+  ansible.builtin.debug:
+    msg: "Выполните {{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager platform-tools и повторите запуск для установки Android SDK."
+  when: not (flutter_accept_android_licenses | bool or flutter_license.stat.exists)
+
+- name: Устанавливаем компоненты Android SDK после принятия лицензии
+  when:
+    - not ansible_check_mode
+    - flutter_accept_android_licenses | bool or flutter_license.stat.exists
+  environment: "{{ flutter_environment }}"
+  block:
+    - name: Устанавливаем platform-tools
+      ansible.builtin.command:
+        argv:
+          - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+          - "--sdk_root={{ flutter_android }}"
+          - "platform-tools"
+        stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
+        creates: "{{ flutter_android }}/platform-tools/package.xml"
+      register: flutter_android_install
+      failed_when: >
+        flutter_android_install.rc != 0 or
+        'not accepted' in flutter_android_install.stdout or
+        'not accepted' in flutter_android_install.stderr
+
+    - name: Устанавливаем платформу Android 36
+      ansible.builtin.command:
+        argv:
+          - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+          - "--sdk_root={{ flutter_android }}"
+          - "platforms;android-36"
+        stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
+        creates: "{{ flutter_android }}/platforms/android-36/package.xml"
+      register: flutter_android_install
+      failed_when: >
+        flutter_android_install.rc != 0 or
+        'not accepted' in flutter_android_install.stdout or
+        'not accepted' in flutter_android_install.stderr
+
+    - name: Устанавливаем Android Build Tools 36.0.0
+      ansible.builtin.command:
+        argv:
+          - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+          - "--sdk_root={{ flutter_android }}"
+          - "build-tools;36.0.0"
+        stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
+        creates: "{{ flutter_android }}/build-tools/36.0.0/package.xml"
+      register: flutter_android_install
+      failed_when: >
+        flutter_android_install.rc != 0 or
+        'not accepted' in flutter_android_install.stdout or
+        'not accepted' in flutter_android_install.stderr
+
+    - name: Устанавливаем Android NDK 28.2.13676358
+      ansible.builtin.command:
+        argv:
+          - "{{ flutter_android }}/cmdline-tools/latest/bin/sdkmanager"
+          - "--sdk_root={{ flutter_android }}"
+          - "ndk;28.2.13676358"
+        stdin: "{{ ('y\n' * 20) if flutter_accept_android_licenses | bool else 'n' }}"
+        creates: "{{ flutter_android }}/ndk/28.2.13676358/package.xml"
+      register: flutter_android_install
+      failed_when: >
+        flutter_android_install.rc != 0 or
+        'not accepted' in flutter_android_install.stdout or
+        'not accepted' in flutter_android_install.stderr

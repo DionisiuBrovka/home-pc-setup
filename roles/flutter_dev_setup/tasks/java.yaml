@@ -1,0 +1,35 @@
+---
+- name: Создаём каталог для Temurin JDK 21
+  ansible.builtin.file:
+    path: "{{ flutter_java }}"
+    state: directory
+
+- name: Проверяем наличие Temurin JDK 21
+  ansible.builtin.stat:
+    path: "{{ flutter_java }}/bin/javac"
+  register: java_binary
+
+- name: Устанавливаем Temurin JDK 21
+  when:
+    - not ansible_check_mode
+    - not java_binary.stat.exists
+  block:
+    - name: Создаём каталог загрузок
+      ansible.builtin.file:
+        path: "{{ home_dir }}/.cache/flutter-setup"
+        state: directory
+
+    - name: Загружаем Temurin JDK 21 с проверкой SHA-256
+      ansible.builtin.get_url:
+        url: "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz"
+        dest: "{{ home_dir }}/.cache/flutter-setup/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz"
+        checksum: "sha256:bb8a93f9ae6e7a693b2b721e85dbeff26ae1a77447985a8d7afcdd9c7cf6222e"
+        timeout: 120
+      register: java_archive
+
+    - name: Распаковываем Temurin JDK 21
+      ansible.builtin.unarchive:
+        src: "{{ java_archive.dest }}"
+        remote_src: true
+        dest: "{{ flutter_java }}"
+        extra_opts: [--strip-components=1]

@@ -1,0 +1,6 @@
+{% for key, value in flutter_environment.items() if key != 'PATH' %}
+export {{ key }}={{ value | quote }}
+{% endfor %}
+if [[ ":$PATH:" != *":{{ flutter_bin_path }}:"* ]]; then
+  export PATH={{ flutter_bin_path | quote }}:"$PATH"
+fi

@@ -1,0 +1,24 @@
+---
+- name: Проверяем архитектуру архивов Flutter и Android
+  ansible.builtin.assert:
+    that: ansible_facts.architecture == 'x86_64'
+
+- name: Устанавливаем зависимости Flutter для Linux, Android и Web
+  become: true
+  ansible.builtin.dnf5:
+    name:
+      - git
+      - tar
+      - curl
+      - unzip
+      - zip
+      - xz
+      - clang
+      - cmake
+      - ninja-build
+      - pkgconf-pkg-config
+      - gtk3-devel
+      - egl-utils
+      - libstdc++-devel
+      - chromium
+    state: present

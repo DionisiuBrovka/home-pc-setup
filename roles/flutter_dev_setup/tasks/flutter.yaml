@@ -1,0 +1,49 @@
+---
+- name: Создаём каталог версий Flutter
+  ansible.builtin.file:
+    path: "{{ flutter_cache }}"
+    state: directory
+
+- name: Устанавливаем и настраиваем Flutter
+  when: not ansible_check_mode
+  environment: "{{ flutter_environment }}"
+  block:
+    - name: Устанавливаем Flutter и встроенный Dart через FVM
+      ansible.builtin.command:
+        argv: ["{{ flutter_fvm }}/fvm", install, "{{ flutter_version }}", --skip-pub-get]
+        creates: "{{ flutter_cache }}/versions/{{ flutter_version }}/bin/cache/dart-sdk/bin/dart"
+        chdir: "{{ home_dir }}"
+
+    - name: Проверяем глобальную версию Flutter
+      ansible.builtin.stat:
+        path: "{{ flutter_cache }}/default"
+      register: flutter_default
+
+    - name: Выбираем глобальную версию Flutter
+      ansible.builtin.command:
+        argv: ["{{ flutter_fvm }}/fvm", global, "{{ flutter_version }}"]
+        chdir: "{{ home_dir }}"
+      when: flutter_default.stat.lnk_source | default('') != flutter_cache ~ '/versions/' ~ flutter_version
+
+    - name: Настраиваем Bash для Flutter, Dart, Java и Android
+      ansible.builtin.blockinfile:
+        path: "{{ home_dir }}/.bashrc"
+        create: true
+        marker: "# {mark} ANSIBLE FLUTTER"
+        block: "{{ lookup('ansible.builtin.template', 'flutter-bash.j2') }}"
+
+    - name: Читаем настройки Flutter
+      ansible.builtin.command: flutter config --list
+      register: flutter_config
+      changed_when: false
+
+    - name: Включаем платформы и указываем расположение SDK
+      ansible.builtin.command:
+        argv: [flutter, config, --enable-linux-desktop, --enable-android, --enable-web,
+               --android-sdk, "{{ flutter_android }}", --jdk-dir, "{{ flutter_java }}"]
+      when: >
+        'enable-linux-desktop: true' not in flutter_config.stdout or
+        'enable-android: true' not in flutter_config.stdout or
+        'enable-web: true' not in flutter_config.stdout or
+        'android-sdk: ' ~ flutter_android not in flutter_config.stdout or
+        'jdk-dir: ' ~ flutter_java not in flutter_config.stdout
