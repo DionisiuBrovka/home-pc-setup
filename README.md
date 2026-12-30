@@ -28,7 +28,7 @@ ansible-galaxy collection install -r requirements.yaml
 | Роль | Что делает | Теги отдельных шагов |
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
-| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `handy`, `handy-paste`, `codium`, `syncthing` |
+| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `handy`, `handy-paste`, `codium`, `syncthing` |
 | `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
 | `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `flutter-sdk` |
 

@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Krita из Flathub
+  become: true
+  community.general.flatpak:
+    name: org.kde.krita
+    remote: flathub
+    method: system
+    state: present
