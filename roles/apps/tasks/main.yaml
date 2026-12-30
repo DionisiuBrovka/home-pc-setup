@@ -17,6 +17,9 @@
 - ansible.builtin.import_tasks: krita.yaml
   tags: [krita, flatpak-apps]
 
+- ansible.builtin.import_tasks: mission-center.yaml
+  tags: [mission-center, flatpak-apps]
+
 - ansible.builtin.import_tasks: codium.yaml
   tags: [codium]
 

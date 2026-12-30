@@ -1,0 +1,37 @@
+---
+- name: Устанавливаем Mission Center из Flathub
+  become: true
+  community.general.flatpak:
+    name: io.missioncenter.MissionCenter
+    remote: flathub
+    method: system
+    state: present
+
+- name: Читаем пользовательские сочетания клавиш GNOME
+  ansible.builtin.command: gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings
+  register: mission_center_bindings
+  changed_when: false
+  check_mode: false
+
+- name: Задаём имя сочетания Mission Center
+  community.general.dconf:
+    key: "{{ mission_center_binding_path }}name"
+    value: "'Mission Center'"
+
+- name: Указываем команду запуска Mission Center
+  community.general.dconf:
+    key: "{{ mission_center_binding_path }}command"
+    value: "'flatpak run --system io.missioncenter.MissionCenter'"
+
+- name: Назначаем клавиши для вызова Mission Center
+  community.general.dconf:
+    key: "{{ mission_center_binding_path }}binding"
+    value: "'{{ mission_center_shortcut }}'"
+
+- name: Добавляем Mission Center к существующим сочетаниям GNOME
+  community.general.dconf:
+    key: /org/gnome/settings-daemon/plugins/media-keys/custom-keybindings
+    value: "{{ (bindings + [mission_center_binding_path]) | to_json }}"
+  vars:
+    bindings: "{{ mission_center_bindings.stdout | replace('@as ', '') | from_yaml }}"
+  when: mission_center_binding_path not in bindings
