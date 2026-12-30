@@ -29,7 +29,7 @@ ansible-galaxy collection install -r requirements.yaml
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `bat`, `tldr`, `scrcpy`, `yt-dlp`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
 | `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
-| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `vitals`, `caffeine`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
+| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `favorites`, `app-grid`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `vitals`, `caffeine`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
 | `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `android-studio`, `flutter-sdk` |
 
 При первом запуске используйте полный сценарий, чтобы установить зависимости. Для повторного запуска можно выбрать роль или отдельные шаги. В `roles/system/tasks/packages/` у каждой программы есть файл с установкой и настройками. Имя файла без расширения служит тегом. Например, `--tags yazi` подключает COPR, устанавливает Yazi, создаёт конфиги и добавляет команду `y`.
@@ -39,6 +39,8 @@ ansible-galaxy collection install -r requirements.yaml
 - `scrcpy` устанавливает сборку Linux x86_64 с ADB в `~/Tools/scrcpy`. Включите отладку по USB на телефоне, подключите его, запустите `scrcpy` и подтвердите подключение на устройстве.
 - `./setup.sh local --tags mission-center,podman-desktop,blender,freecad,audacity -K` устанавливает пять приложений из системного Flathub. На чистой системе добавьте тег `flatpak`. Для Podman Desktop роль устанавливает Podman из Fedora и включает пользовательский `podman.socket`.
 - Ctrl+Shift+Esc открывает Mission Center. Сочетание задаёт `mission_center_shortcut` в роли `apps`.
+- `./setup.sh local --tags favorites` восстанавливает список и порядок закреплённых приложений в доке GNOME из `gnome_favorite_apps` в `group_vars/home_pc/settings.yaml`. Полный запуск также заменяет текущие закрепления этим списком.
+- `./setup.sh local --tags app-grid` распределяет приложения по семи папкам GNOME. Состав этих папок задаёт `group_vars/home_pc/app_folders.yaml`. Повторный запуск восстановит указанные списки. Остальные папки и закрепления в доке сохраняются. GNOME может скрывать закреплённые приложения в сетке.
 - `./setup.sh local --tags vitals` устанавливает и включает Vitals для GNOME 51 со стандартными настройками. После установки заново войдите в сеанс GNOME.
 - `caffeine` устанавливает и включает расширение Caffeine для GNOME 51. После повторного входа в сеанс используйте переключатель в быстрых настройках для временного отключения автоматического перехода в сон.
 - `./setup.sh local --tags yt-dlp -K` устанавливает [yt-dlp](https://github.com/yt-dlp/yt-dlp) для Linux x86_64 в `~/Tools/yt-dlp`, включает Node.js и создаёт ссылку `~/.local/bin/yt-dlp`. Если нужны зависимости, роль устанавливает FFmpeg и Node.js из Fedora.

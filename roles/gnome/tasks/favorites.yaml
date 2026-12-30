@@ -1,0 +1,5 @@
+---
+- name: Закрепляем приложения в доке GNOME в заданном порядке
+  community.general.dconf:
+    key: /org/gnome/shell/favorite-apps
+    value: "{{ gnome_favorite_apps | to_json if gnome_favorite_apps else '@as []' }}"

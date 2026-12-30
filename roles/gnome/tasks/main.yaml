@@ -31,3 +31,9 @@
 
 - ansible.builtin.import_tasks: extensions/vitals.yaml
   tags: [extensions, vitals]
+
+- ansible.builtin.import_tasks: app_grid.yaml
+  tags: [app-grid]
+
+- ansible.builtin.import_tasks: favorites.yaml
+  tags: [favorites]

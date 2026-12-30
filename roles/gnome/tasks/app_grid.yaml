@@ -1,0 +1,27 @@
+---
+- name: Читаем список папок меню GNOME
+  ansible.builtin.command: gsettings get org.gnome.desktop.app-folders folder-children
+  register: app_grid_children
+  changed_when: false
+  check_mode: false
+
+- name: Задаём названия папок меню GNOME
+  community.general.dconf:
+    key: "/org/gnome/desktop/app-folders/folders/{{ item }}/name"
+    value: "{{ item | to_json }}"
+  loop: "{{ gnome_app_folders.keys() | list }}"
+
+- name: Распределяем приложения по папкам меню GNOME
+  community.general.dconf:
+    key: "/org/gnome/desktop/app-folders/folders/{{ item.key }}/apps"
+    value: "{{ item.value | to_json if item.value else '@as []' }}"
+  loop: "{{ gnome_app_folders | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+
+- name: Добавляем папки в меню GNOME, сохраняя остальные
+  community.general.dconf:
+    key: /org/gnome/desktop/app-folders/folder-children
+    value: "{{ (gnome_app_folders.keys() | list + existing) | unique(case_sensitive=true) | to_json }}"
+  vars:
+    existing: "{{ app_grid_children.stdout | replace('@as ', '') | from_yaml }}"

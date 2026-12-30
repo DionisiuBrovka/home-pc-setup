@@ -12,3 +12,13 @@ key_name: home-pc-ssh-key
 ssh_hosts:
   - {alias: home-server, address: 192.168.111.10, user: dionisiu}
   - {alias: home-router, address: 192.168.111.1, user: dionisiu}
+
+# Закреплённые приложения GNOME слева направо
+gnome_favorite_apps:
+  - org.gnome.Ptyxis.desktop
+  - org.gnome.Nautilus.desktop
+  - org.mozilla.firefox.desktop
+  - org.telegram.desktop.desktop
+  - com.visualstudio.CodeOSS.desktop
+  - org.gnome.TextEditor.desktop
+  - org.gnome.Calculator.desktop
