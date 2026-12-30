@@ -1,0 +1,17 @@
+---
+- name: Проверяем наличие uv для tldr
+  ansible.builtin.stat:
+    path: /usr/bin/uv
+  register: tldr_uv
+
+- name: Устанавливаем uv из Fedora для tldr
+  become: true
+  ansible.builtin.dnf5:
+    name: uv
+    state: present
+  when: not tldr_uv.stat.exists
+
+- name: Устанавливаем клиент tldr в отдельное окружение uv
+  ansible.builtin.command:
+    cmd: uv tool install tldr==3.4.4
+    creates: "{{ home_dir }}/.local/bin/tldr"

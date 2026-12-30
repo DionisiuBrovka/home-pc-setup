@@ -1,0 +1,32 @@
+---
+- name: Проверяем архитектуру scrcpy
+  ansible.builtin.assert:
+    that: ansible_facts.architecture == 'x86_64'
+
+- name: Создаём каталог scrcpy
+  ansible.builtin.file:
+    path: "{{ home_dir }}/Tools/scrcpy"
+    state: directory
+
+- name: Загружаем scrcpy со встроенным ADB
+  ansible.builtin.get_url:
+    url: https://github.com/Genymobile/scrcpy/releases/download/v5.2/scrcpy-linux-x86_64-v5.2.tar.gz
+    dest: "{{ home_dir }}/Tools/scrcpy/scrcpy-5.2.tar.gz"
+    checksum: sha256:b5a13b73dd82d39dd2816b68e28c2f1ef8944d116b29b21b7f0ffd4cda174a9d
+
+- name: Распаковываем scrcpy в Tools
+  ansible.builtin.command:
+    cmd: tar -xzf scrcpy-5.2.tar.gz
+    chdir: "{{ home_dir }}/Tools/scrcpy"
+    creates: "{{ home_dir }}/Tools/scrcpy/scrcpy-linux-x86_64-v5.2/scrcpy"
+
+- name: Создаём каталог пользовательских команд для scrcpy
+  ansible.builtin.file:
+    path: "{{ home_dir }}/.local/bin"
+    state: directory
+
+- name: Добавляем команду scrcpy в PATH
+  ansible.builtin.file:
+    src: "{{ home_dir }}/Tools/scrcpy/scrcpy-linux-x86_64-v5.2/scrcpy"
+    dest: "{{ home_dir }}/.local/bin/scrcpy"
+    state: link

@@ -1,0 +1,24 @@
+---
+- name: Проверяем наличие bat
+  ansible.builtin.stat:
+    path: /usr/bin/bat
+  register: bat_binary
+
+- name: Устанавливаем bat из Fedora
+  become: true
+  ansible.builtin.dnf5:
+    name: bat
+    state: present
+  when: not bat_binary.stat.exists
+
+- name: Добавляем псевдонимы bat в интерактивный Bash
+  ansible.builtin.blockinfile:
+    path: "{{ home_dir }}/.bashrc"
+    create: true
+    marker: "# {mark} BAT ALIASES"
+    block: |
+      if [[ $- == *i* ]]; then
+        alias cat='bat --paging=never --style=plain'
+        alias b='bat'
+        alias bn='bat --number --paging=never'
+      fi

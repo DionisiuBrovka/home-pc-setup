@@ -82,3 +82,12 @@
 
 - ansible.builtin.import_tasks: packages/opencode.yaml
   tags: [packages, opencode, ai]
+
+- ansible.builtin.import_tasks: packages/bat.yaml
+  tags: [packages, utilities, bat]
+
+- ansible.builtin.import_tasks: packages/tldr.yaml
+  tags: [packages, utilities, tldr]
+
+- ansible.builtin.import_tasks: packages/scrcpy.yaml
+  tags: [packages, utilities, scrcpy]
