@@ -1,0 +1,58 @@
+---
+- name: Определяем версию GNOME Shell для Vitals
+  ansible.builtin.command: gnome-shell --version
+  register: gnome_shell_version
+  changed_when: false
+  check_mode: false
+
+- name: Настраиваем Vitals для GNOME 51
+  when: "' 51.' in gnome_shell_version.stdout"
+  block:
+    - name: Проверяем наличие Vitals
+      ansible.builtin.stat:
+        path: "{{ ansible_facts.user_dir }}/.local/share/gnome-shell/extensions/{{ vitals_uuid }}/metadata.json"
+      register: vitals_metadata
+
+    - name: Устанавливаем Vitals для текущего пользователя
+      when: not vitals_metadata.stat.exists
+      block:
+        - name: Загружаем версию 86 для GNOME 51
+          ansible.builtin.get_url:
+            url: "https://extensions.gnome.org/download-extension/{{ vitals_uuid }}.shell-extension.zip?version_tag=76696"
+            dest: "{{ ansible_facts.user_dir }}/.cache/vitals-86.zip"
+            checksum: sha256:0c7df95d7ad2ab509d9bd892622e8df501f9f719cc079af28b29c936d1d8b97a
+            mode: "0600"
+          register: vitals_archive
+
+        - name: Устанавливаем расширение GNOME из архива
+          ansible.builtin.command: gnome-extensions install {{ vitals_archive.dest | quote }}
+          when: not ansible_check_mode
+
+    - name: Читаем список отключённых расширений
+      ansible.builtin.command: gsettings get org.gnome.shell disabled-extensions
+      register: disabled
+      changed_when: false
+      check_mode: false
+
+    - name: Убираем Vitals из отключённых расширений
+      community.general.dconf:
+        key: /org/gnome/shell/disabled-extensions
+        value: "{{ remaining | to_json if remaining else '@as []' }}"
+      vars:
+        inactive: "{{ disabled.stdout | replace('@as ', '') | from_yaml }}"
+        remaining: "{{ inactive | reject('equalto', vitals_uuid) | list }}"
+      when: vitals_uuid in inactive
+
+    - name: Читаем список включённых расширений
+      ansible.builtin.command: gsettings get org.gnome.shell enabled-extensions
+      register: enabled
+      changed_when: false
+      check_mode: false
+
+    - name: Включаем Vitals
+      community.general.dconf:
+        key: /org/gnome/shell/enabled-extensions
+        value: "{{ (current + [vitals_uuid]) | to_json }}"
+      vars:
+        current: "{{ enabled.stdout | replace('@as ', '') | from_yaml }}"
+      when: vitals_uuid not in current

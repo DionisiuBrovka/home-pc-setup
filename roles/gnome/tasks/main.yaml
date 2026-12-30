@@ -28,3 +28,6 @@
 
 - ansible.builtin.import_tasks: extensions/caffeine.yaml
   tags: [extensions, caffeine]
+
+- ansible.builtin.import_tasks: extensions/vitals.yaml
+  tags: [extensions, vitals]
