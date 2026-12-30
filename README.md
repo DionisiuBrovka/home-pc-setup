@@ -28,7 +28,7 @@ ansible-galaxy collection install -r requirements.yaml
 | Роль | Что делает | Теги отдельных шагов |
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `bat`, `tldr`, `scrcpy`, `yt-dlp`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
-| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `handy`, `handy-paste`, `codium`, `syncthing` |
+| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
 | `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
 | `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `flutter-sdk` |
 
@@ -37,6 +37,7 @@ ansible-galaxy collection install -r requirements.yaml
 - `bat` устанавливает bat из Fedora. В новом интерактивном Bash `b` запускает bat, `bn` выводит строки с номерами, `cat` показывает содержимое с подсветкой без рамки и постраничного просмотра. Для обычного cat используйте `command cat`.
 - `tldr` устанавливает клиент в отдельное пользовательское окружение uv. Попробуйте `tldr tar`. Для загрузки справки нужен интернет.
 - `scrcpy` устанавливает сборку Linux x86_64 с ADB в `~/Tools/scrcpy`. Включите отладку по USB на телефоне, подключите его, запустите `scrcpy` и подтвердите подключение на устройстве.
+- `./setup.sh local --tags mission-center,podman-desktop,blender,freecad,audacity -K` устанавливает пять приложений из системного Flathub. На чистой системе добавьте тег `flatpak`. Для Podman Desktop роль устанавливает Podman из Fedora и включает пользовательский `podman.socket`.
 - Ctrl+Shift+Esc открывает Mission Center. Сочетание задаёт `mission_center_shortcut` в роли `apps`.
 - `./setup.sh local --tags yt-dlp -K` устанавливает [yt-dlp](https://github.com/yt-dlp/yt-dlp) для Linux x86_64 в `~/Tools/yt-dlp`, включает Node.js и создаёт ссылку `~/.local/bin/yt-dlp`. Если нужны зависимости, роль устанавливает FFmpeg и Node.js из Fedora.
 - `./setup.sh local --tags syncthing -K` устанавливает Syncthing из Fedora, запускает пользовательскую службу и включает её автозапуск при входе. Добавьте устройства и выберите общие папки в [локальном веб-интерфейсе](http://127.0.0.1:8384/).

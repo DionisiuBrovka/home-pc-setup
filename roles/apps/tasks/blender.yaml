@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Blender из Flathub
+  become: true
+  community.general.flatpak:
+    name: org.blender.Blender
+    remote: flathub
+    method: system
+    state: present

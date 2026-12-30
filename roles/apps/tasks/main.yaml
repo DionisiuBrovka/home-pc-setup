@@ -20,6 +20,18 @@
 - ansible.builtin.import_tasks: mission-center.yaml
   tags: [mission-center, flatpak-apps]
 
+- ansible.builtin.import_tasks: podman-desktop.yaml
+  tags: [podman-desktop, flatpak-apps]
+
+- ansible.builtin.import_tasks: blender.yaml
+  tags: [blender, flatpak-apps]
+
+- ansible.builtin.import_tasks: freecad.yaml
+  tags: [freecad, flatpak-apps]
+
+- ansible.builtin.import_tasks: audacity.yaml
+  tags: [audacity, flatpak-apps]
+
 - ansible.builtin.import_tasks: codium.yaml
   tags: [codium]
 
