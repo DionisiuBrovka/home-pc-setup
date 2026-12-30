@@ -1,3 +1,10 @@
+---
+- name: Устанавливаем Dash to Dock
+  become: true
+  ansible.builtin.dnf5:
+    name: "gnome-shell-extension-dash-to-dock"
+    state: present
+
 # После установки RPM команда gnome-extensions может не видеть расширение до нового входа.
 - name: Читаем список отключённых расширений
   ansible.builtin.command: gsettings get org.gnome.shell disabled-extensions
@@ -5,14 +12,14 @@
   changed_when: false
   check_mode: false
 
-- name: Убираем {{ extension_name }} из отключённых расширений
+- name: Убираем Dash to Dock из отключённых расширений
   community.general.dconf:
     key: /org/gnome/shell/disabled-extensions
     value: "{{ remaining | to_json if remaining else '@as []' }}"
   vars:
     inactive: "{{ disabled.stdout | replace('@as ', '') | from_yaml }}"
-    remaining: "{{ inactive | reject('equalto', extension_uuid) | list }}"
-  when: extension_uuid in inactive
+    remaining: "{{ inactive | reject('equalto', dash_to_dock_uuid) | list }}"
+  when: dash_to_dock_uuid in inactive
 
 - name: Читаем список включённых расширений
   ansible.builtin.command: gsettings get org.gnome.shell enabled-extensions
@@ -20,10 +27,10 @@
   changed_when: false
   check_mode: false
 
-- name: Включаем {{ extension_name }}
+- name: Включаем Dash to Dock
   community.general.dconf:
     key: /org/gnome/shell/enabled-extensions
-    value: "{{ (current + [extension_uuid]) | to_json }}"
+    value: "{{ (current + [dash_to_dock_uuid]) | to_json }}"
   vars:
     current: "{{ enabled.stdout | replace('@as ', '') | from_yaml }}"
-  when: extension_uuid not in current
+  when: dash_to_dock_uuid not in current

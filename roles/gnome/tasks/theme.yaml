@@ -1,10 +1,13 @@
 ---
-- name: Включаем тёмную тему
-  community.general.dconf:
-    key: /org/gnome/desktop/interface/color-scheme
-    value: "'prefer-dark'"
+- name: Настраиваем оформление текущего пользователя
+  when: home_dir == ansible_facts.env.HOME
+  block:
+    - name: Включаем тёмную тему
+      community.general.dconf:
+        key: /org/gnome/desktop/interface/color-scheme
+        value: "'prefer-dark'"
 
-- name: Устанавливаем цветовой акцент
-  community.general.dconf:
-    key: /org/gnome/desktop/interface/accent-color
-    value: "'{{ gnome_accent }}'"
+    - name: Устанавливаем цветовой акцент
+      community.general.dconf:
+        key: /org/gnome/desktop/interface/accent-color
+        value: "'{{ gnome_accent }}'"

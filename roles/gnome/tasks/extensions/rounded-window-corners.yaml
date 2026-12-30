@@ -1,0 +1,77 @@
+---
+- name: Определяем версию GNOME Shell для Rounded Window Corners Reborn
+  ansible.builtin.command: gnome-shell --version
+  register: gnome_shell_version
+  changed_when: false
+  check_mode: false
+
+- name: Настраиваем Rounded Window Corners Reborn для GNOME 51
+  when: "' 51.' in gnome_shell_version.stdout"
+  block:
+    - name: Проверяем наличие Rounded Window Corners Reborn
+      ansible.builtin.stat:
+        path: "{{ ansible_facts.user_dir }}/.local/share/gnome-shell/extensions/{{ rounded_window_corners_uuid }}/metadata.json"
+      register: rounded_corners_metadata
+
+    - name: Устанавливаем Rounded Window Corners Reborn для текущего пользователя
+      when: not rounded_corners_metadata.stat.exists
+      block:
+        - name: Загружаем версию 26 для GNOME 51
+          ansible.builtin.get_url:
+            url: "https://extensions.gnome.org/download-extension/{{ rounded_window_corners_uuid }}.shell-extension.zip?version_tag=78149"
+            dest: "{{ ansible_facts.user_dir }}/.cache/rounded-window-corners-26.zip"
+            checksum: sha256:5c9e7b1b3def34c7fabb2054bb128a65394017eadd902f1606b0aedd506d8c2f
+            mode: "0600"
+          register: rounded_corners_archive
+
+        - name: Устанавливаем расширение GNOME из архива
+          ansible.builtin.command: gnome-extensions install {{ rounded_corners_archive.dest | quote }}
+          when: not ansible_check_mode
+
+    - name: Скругляем окна приложений libadwaita
+      community.general.dconf:
+        key: /org/gnome/shell/extensions/rounded-window-corners-reborn/skip-libadwaita-app
+        value: "false"
+
+    - name: Скругляем окна приложений libhandy
+      community.general.dconf:
+        key: /org/gnome/shell/extensions/rounded-window-corners-reborn/skip-libhandy-app
+        value: "false"
+
+    - name: Сохраняем скругление развёрнутых и полноэкранных окон
+      community.general.dconf:
+        key: /org/gnome/shell/extensions/rounded-window-corners-reborn/global-rounded-corner-settings
+        value: >-
+          {'padding': <{'left': <uint32 1>, 'right': <uint32 1>, 'top': <uint32 1>, 'bottom': <uint32 1>}>,
+           'keepRoundedCorners': <{'maximized': <true>, 'fullscreen': <true>}>,
+           'borderRadius': <uint32 15>, 'smoothing': <0>,
+           'borderColor': <[0.5, 0.5, 0.5, 1.0]>, 'enabled': <true>}
+
+    - name: Читаем список отключённых расширений
+      ansible.builtin.command: gsettings get org.gnome.shell disabled-extensions
+      register: disabled
+      changed_when: false
+      check_mode: false
+
+    - name: Убираем Rounded Window Corners Reborn из отключённых расширений
+      community.general.dconf:
+        key: /org/gnome/shell/disabled-extensions
+        value: "{{ remaining | to_json if remaining else '@as []' }}"
+      vars:
+        inactive: "{{ disabled.stdout | replace('@as ', '') | from_yaml }}"
+        remaining: "{{ inactive | reject('equalto', rounded_window_corners_uuid) | list }}"
+      when: rounded_window_corners_uuid in inactive
+
+    - name: Читаем список включённых расширений
+      ansible.builtin.command: gsettings get org.gnome.shell enabled-extensions
+      register: enabled
+      changed_when: false
+      check_mode: false
+
+    - name: Включаем Rounded Window Corners Reborn
+      community.general.dconf:
+        key: /org/gnome/shell/enabled-extensions
+        value: "{{ (current + [rounded_window_corners_uuid]) | to_json }}"
+      vars:
+        current: "{{ enabled.stdout | replace('@as ', '') | from_yaml }}"
+      when: rounded_window_corners_uuid not in current

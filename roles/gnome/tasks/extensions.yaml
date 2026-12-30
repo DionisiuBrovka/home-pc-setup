@@ -1,8 +1,0 @@
----
-- name: Устанавливаем {{ extension_name }}
-  become: true
-  ansible.builtin.dnf5:
-    name: "gnome-shell-extension-{{ extension_slug }}"
-    state: present
-
-- ansible.builtin.import_tasks: enable_extension.yaml

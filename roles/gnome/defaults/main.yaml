@@ -4,3 +4,5 @@ gnome_wallpaper_dir: "{{ home_dir }}/.local/share/backgrounds"
 wallpaper_uri: "file://{{ gnome_wallpaper_dir | urlencode }}/{{ gnome_wallpaper | urlencode }}"
 blur_my_shell_uuid: blur-my-shell@aunetx
 dash_to_dock_uuid: dash-to-dock@micxgx.gmail.com
+gnome_screenshot_shortcut: "<Control><Super>s"
+rounded_window_corners_uuid: rounded-window-corners@fxgn

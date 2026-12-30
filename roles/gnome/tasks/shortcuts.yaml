@@ -1,0 +1,14 @@
+---
+- name: Читаем сочетания для вызова панели снимков экрана
+  ansible.builtin.command: gsettings get org.gnome.shell.keybindings show-screenshot-ui
+  register: gnome_screenshot_bindings
+  changed_when: false
+  check_mode: false
+
+- name: Добавляем сочетание для снимков экрана, сохраняя существующие
+  community.general.dconf:
+    key: /org/gnome/shell/keybindings/show-screenshot-ui
+    value: "{{ (bindings + [gnome_screenshot_shortcut]) | to_json }}"
+  vars:
+    bindings: "{{ gnome_screenshot_bindings.stdout | replace('@as ', '') | from_yaml }}"
+  when: gnome_screenshot_shortcut not in bindings
