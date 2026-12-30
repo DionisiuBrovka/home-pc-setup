@@ -26,6 +26,9 @@
 - ansible.builtin.import_tasks: blender.yaml
   tags: [blender, flatpak-apps]
 
+- ansible.builtin.import_tasks: godot.yaml
+  tags: [godot, flatpak-apps]
+
 - ansible.builtin.import_tasks: freecad.yaml
   tags: [freecad, flatpak-apps]
 

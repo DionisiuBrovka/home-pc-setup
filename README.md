@@ -28,7 +28,7 @@ ansible-galaxy collection install -r requirements.yaml
 | Роль | Что делает | Теги отдельных шагов |
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `bat`, `tldr`, `scrcpy`, `yt-dlp`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
-| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
+| `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `godot`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
 | `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `favorites`, `app-grid`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `vitals`, `caffeine`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
 | `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `android-studio`, `flutter-sdk` |
 
@@ -38,6 +38,7 @@ ansible-galaxy collection install -r requirements.yaml
 - `tldr` устанавливает клиент в отдельное пользовательское окружение uv. Попробуйте `tldr tar`. Для загрузки справки нужен интернет.
 - `scrcpy` устанавливает сборку Linux x86_64 с ADB в `~/Tools/scrcpy`. Включите отладку по USB на телефоне, подключите его, запустите `scrcpy` и подтвердите подключение на устройстве.
 - `./setup.sh local --tags mission-center,podman-desktop,blender,freecad,audacity -K` устанавливает пять приложений из системного Flathub. На чистой системе добавьте тег `flatpak`. Для Podman Desktop роль устанавливает Podman из Fedora и включает пользовательский `podman.socket`.
+- `./setup.sh local --tags godot -K` устанавливает стандартную сборку Godot Engine с GDScript из Flathub. Запуск из терминала — `flatpak run org.godotengine.Godot`.
 - Ctrl+Shift+Esc открывает Mission Center. Сочетание задаёт `mission_center_shortcut` в роли `apps`.
 - `./setup.sh local --tags favorites` восстанавливает список и порядок закреплённых приложений в доке GNOME из `gnome_favorite_apps` в `group_vars/home_pc/settings.yaml`. Полный запуск также заменяет текущие закрепления этим списком.
 - `./setup.sh local --tags app-grid` распределяет приложения по семи папкам GNOME. Состав этих папок задаёт `group_vars/home_pc/app_folders.yaml`. Повторный запуск восстановит указанные списки. Остальные папки и закрепления в доке сохраняются. GNOME может скрывать закреплённые приложения в сетке.

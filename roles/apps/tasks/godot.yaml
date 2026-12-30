@@ -1,0 +1,8 @@
+---
+- name: Устанавливаем Godot Engine из Flathub
+  become: true
+  community.general.flatpak:
+    name: org.godotengine.Godot
+    remote: flathub
+    method: system
+    state: present
