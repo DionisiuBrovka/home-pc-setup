@@ -1,0 +1,63 @@
+---
+- name: Настраиваем значки Papirus для текущего пользователя
+  when: home_dir == ansible_facts.env.HOME
+  vars:
+    icons_dir: "{{ home_dir }}/.local/share/icons"
+    papirus_cache: "{{ home_dir }}/.cache/papirus"
+    papirus_release: papirus-icon-theme-20260801
+  block:
+    - name: Создаём каталог значков
+      ansible.builtin.file:
+        path: "{{ icons_dir }}"
+        state: directory
+
+    - name: Создаём каталог загрузок Papirus
+      ansible.builtin.file:
+        path: "{{ papirus_cache }}"
+        state: directory
+
+    - name: Загружаем тему Papirus
+      ansible.builtin.get_url:
+        url: https://codeload.github.com/PapirusDevelopmentTeam/papirus-icon-theme/tar.gz/refs/tags/20260801
+        dest: "{{ papirus_cache }}/{{ papirus_release }}.tar.gz"
+        checksum: sha256:646f622e9e7e9e65eef9d0ab58999d4920ddb33d98e6a75232627cfe3bd508f9
+
+    - name: Распаковываем базовую и тёмную темы Papirus
+      ansible.builtin.command:
+        argv:
+          - tar
+          - -xzf
+          - "{{ papirus_cache }}/{{ papirus_release }}.tar.gz"
+          - --strip-components=1
+          - "{{ papirus_release }}/Papirus"
+          - "{{ papirus_release }}/Papirus-Dark"
+        chdir: "{{ icons_dir }}"
+        creates: "{{ icons_dir }}/Papirus-Dark/index.theme"
+
+    - name: Загружаем утилиту смены цвета папок Papirus
+      ansible.builtin.get_url:
+        url: https://raw.githubusercontent.com/PapirusDevelopmentTeam/papirus-folders/0f838ee5679229e3a3e97e3b333c222c9e9615b4/papirus-folders
+        dest: "{{ papirus_cache }}/papirus-folders"
+        checksum: sha256:b30a6848a00690302accffc050549218b0b114d3178b28bd3a16891817821b06
+        mode: '0755'
+
+    - name: Проверяем цвет папок Papirus
+      ansible.builtin.stat:
+        path: "{{ icons_dir }}/Papirus/48x48/places/folder.svg"
+      register: papirus_folder
+
+    - name: Выбираем зелёные папки Papirus
+      ansible.builtin.command:
+        argv:
+          - "{{ papirus_cache }}/papirus-folders"
+          - --once
+          - --theme
+          - "{{ icons_dir }}/Papirus"
+          - --color
+          - green
+      when: papirus_folder.stat.lnk_target | default('') != 'folder-green.svg'
+
+    - name: Включаем значки Papirus-Dark в GNOME
+      community.general.dconf:
+        key: /org/gnome/desktop/interface/icon-theme
+        value: "'Papirus-Dark'"

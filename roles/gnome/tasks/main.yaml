@@ -1,6 +1,6 @@
 ---
 - ansible.builtin.import_tasks: dependencies.yaml
-  tags: [keyboard, shortcuts, wallpaper, extensions, blur-my-shell, dash-to-dock]
+  tags: [papirus, theme, keyboard, shortcuts, wallpaper, extensions, blur-my-shell, dash-to-dock]
 
 - ansible.builtin.import_tasks: keyboard.yaml
   tags: [keyboard]
@@ -10,6 +10,9 @@
 
 - ansible.builtin.import_tasks: theme.yaml
   tags: [theme]
+
+- ansible.builtin.import_tasks: papirus.yaml
+  tags: [theme, papirus]
 
 - ansible.builtin.import_tasks: wallpaper.yaml
   tags: [wallpaper]
