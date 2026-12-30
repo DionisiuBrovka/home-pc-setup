@@ -29,7 +29,7 @@ ansible-galaxy collection install -r requirements.yaml
 | --- | --- | --- |
 | `system` | Настраивает Fedora, драйверы, папки, секреты, SSH, консольные инструменты, Kitty, шрифты, Flatpak и Flathub | `drivers`, `timezone`, `codecs`, `hostname`, `folders`, `secrets`, `network`, `packages`, `utilities`, `bat`, `tldr`, `scrcpy`, `yt-dlp`, `flatpak`, `ai`, `fonts`, `theme`, `git` |
 | `apps` | Устанавливает приложения из Flathub, Handy, VSCodium и Syncthing | `apps`, `flatpak-apps`, `chrome`, `obsidian`, `telegram`, `drift`, `orcaslicer`, `krita`, `mission-center`, `podman-desktop`, `blender`, `freecad`, `audacity`, `handy`, `handy-paste`, `codium`, `syncthing` |
-| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
+| `gnome` | Настраивает оформление, обои, раскладки и расширения | `gnome`, `theme`, `papirus`, `keyboard`, `shortcuts`, `wallpaper`, `extensions`, `caffeine`, `blur-my-shell`, `dash-to-dock`, `rounded-window-corners` |
 | `flutter_dev_setup` | Настраивает Flutter для Linux, Android и Web на x86_64 | `flutter`, `flutter-packages`, `fvm`, `java`, `android`, `flutter-sdk` |
 
 При первом запуске используйте полный сценарий, чтобы установить зависимости. Для повторного запуска можно выбрать роль или отдельные шаги. В `roles/system/tasks/packages/` у каждой программы есть файл с установкой и настройками. Имя файла без расширения служит тегом. Например, `--tags yazi` подключает COPR, устанавливает Yazi, создаёт конфиги и добавляет команду `y`.
@@ -39,6 +39,7 @@ ansible-galaxy collection install -r requirements.yaml
 - `scrcpy` устанавливает сборку Linux x86_64 с ADB в `~/Tools/scrcpy`. Включите отладку по USB на телефоне, подключите его, запустите `scrcpy` и подтвердите подключение на устройстве.
 - `./setup.sh local --tags mission-center,podman-desktop,blender,freecad,audacity -K` устанавливает пять приложений из системного Flathub. На чистой системе добавьте тег `flatpak`. Для Podman Desktop роль устанавливает Podman из Fedora и включает пользовательский `podman.socket`.
 - Ctrl+Shift+Esc открывает Mission Center. Сочетание задаёт `mission_center_shortcut` в роли `apps`.
+- `caffeine` устанавливает и включает расширение Caffeine для GNOME 51. После повторного входа в сеанс используйте переключатель в быстрых настройках для временного отключения автоматического перехода в сон.
 - `./setup.sh local --tags yt-dlp -K` устанавливает [yt-dlp](https://github.com/yt-dlp/yt-dlp) для Linux x86_64 в `~/Tools/yt-dlp`, включает Node.js и создаёт ссылку `~/.local/bin/yt-dlp`. Если нужны зависимости, роль устанавливает FFmpeg и Node.js из Fedora.
 - `./setup.sh local --tags syncthing -K` устанавливает Syncthing из Fedora, запускает пользовательскую службу и включает её автозапуск при входе. Добавьте устройства и выберите общие папки в [локальном веб-интерфейсе](http://127.0.0.1:8384/).
 - `./setup.sh local --tags rounded-window-corners` ставит Rounded Window Corners Reborn для GNOME 51. Радиус скругления составляет 15 пикселей, включая развёрнутые и полноэкранные окна. После установки заново войдите в сеанс GNOME.
